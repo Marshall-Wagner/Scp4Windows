@@ -13,16 +13,16 @@ while Scp4Windows runs, so they don't see every controller twice.
 
 On Windows 11 25H2 and 26H2, DS4Windows and the old PS3 tool ScpToolkit often didn't start when Windows started,
 so the controller didn't work in games until the tool was opened by hand. Voicemeeter Banana had the same
-problem. Scp4Windows was written to fix that: it starts reliably when you sign in, without a UAC prompt, waits
+problem. Scp4Windows was written to fix that. It starts reliably when you sign in, without a UAC prompt, waits
 for the controller drivers and Bluetooth to be ready instead of giving up, and keeps running in the tray. See
-[Start with Windows](#start-with-windows-and-why-its-done-this-way) for how it does that.
+[Start with Windows](#start-with-windows) for how it does that.
 
-It also brings PS3, PS4 and PS5 controllers together in one current tool, since ScpToolkit has been abandoned
-since 2016.
+It also covers PS3, PS4 and PS5 controllers in one tool. ScpToolkit, the usual choice for PS3 controllers, has
+been abandoned since 2016.
 
-The name nods to nefarius' ScpToolkit, the classic tool for PS3 controllers on Windows, but this is a separate
-project: it doesn't contain or install the old SCP drivers, and it isn't affiliated with nefarius or Sony. It
-builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
+The name comes from nefarius' ScpToolkit, the classic tool for PS3 controllers on Windows. This is a separate
+project, though. It doesn't contain or install the old SCP drivers and isn't affiliated with nefarius or Sony;
+it builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
 
 ## Supported controllers
 
@@ -155,7 +155,7 @@ Your controllers pause for about a second while Scp4Windows restarts.
 | `--minimized` | Start in the tray (used by the startup task) |
 | `--exit` | Tell a running Scp4Windows to shut down cleanly |
 
-## Start with Windows (and why it's done this way)
+## Start with Windows
 
 This is the problem Scp4Windows was made for. Controller tools (DS4Windows, ScpToolkit) and apps like
 Voicemeeter often fail to start automatically on recent Windows 11 builds (25H2 and 26H2). The usual causes:
