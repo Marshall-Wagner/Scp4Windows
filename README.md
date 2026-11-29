@@ -24,6 +24,14 @@ The name comes from nefarius' ScpToolkit, the classic tool for PS3 controllers o
 project, though. It doesn't contain or install the old SCP drivers and isn't affiliated with nefarius or Sony;
 it builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
 
+## Not needed on Linux
+
+Scp4Windows is only for Windows. On Linux these controllers work without extra tools, because the kernel has
+drivers for them built in: `hid-sony` for the DualShock 3 (and the DualShock 4 on kernels before 6.2), and
+`hid-playstation` for the DualSense (kernel 5.12 and later) and the DualShock 4 (kernel 6.2 and later). Plug the
+controller in or pair it over Bluetooth, and games that use SDL or Steam Input can use it directly. A
+DualShock 3 needs to be plugged in by USB once before it can pair over Bluetooth.
+
 ## Supported controllers
 
 | Controller | USB | Bluetooth | Notes |
