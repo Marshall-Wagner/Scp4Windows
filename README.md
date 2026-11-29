@@ -7,6 +7,8 @@ Scp4Windows reads the controller directly and feeds a virtual Xbox 360 controlle
 Rumble goes back to the controller, and with HidHide installed the PlayStation controller is hidden from games
 while Scp4Windows runs, so they don't see every controller twice.
 
+![The Controllers page: a connected DualShock 4, a live drawing of the controller showing what you press, and timing tiles underneath](docs/controllers.png)
+
 The name nods to nefarius' ScpToolkit, the classic tool for PS3 controllers on Windows, but this is a separate
 project: it doesn't contain or install the old SCP drivers, and it isn't affiliated with nefarius or Sony. It
 builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
@@ -87,6 +89,8 @@ Guide, or nothing.
 Settings (saved to `%AppData%\Scp4Windows\settings.json`): stick and trigger deadzones, rumble strength,
 lightbar brightness, player colours, touchpad click, HidHide on/off, the Bluetooth power-off shortcut
 (hold PS + Options for 3 seconds), start with Windows, start minimized, colour mode, background and window style.
+
+![The Settings page: presets at the top, then deadzone, rumble and lightbar sliders](docs/settings.png)
 
 ### Presets
 
@@ -193,6 +197,7 @@ src/Scp4Windows/
   UI/            Classic window (WinForms), tray icon, app icon, shared window messages
   UI/Modern/     Modern window (WPF, Windows 11 theme), live input drawing, animated backgrounds, settings cards
 tests/Scp4Windows.Tests/   Report decoding, mapping, CRC, autostart task, HidHide list format, timing, presets, icon
+docs/                      Screenshots for this README
 ```
 
 ## Not done yet
