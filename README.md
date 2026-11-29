@@ -27,9 +27,13 @@ it builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
 ## Not needed on Linux
 
 Scp4Windows is only for Windows. On Linux these controllers work without extra tools, because the kernel has
-drivers for them built in: `hid-sony` for the DualShock 3 (and the DualShock 4 on kernels before 6.2), and
-`hid-playstation` for the DualSense (kernel 5.12 and later) and the DualShock 4 (kernel 6.2 and later). Plug the
-controller in or pair it over Bluetooth, and games that use SDL or Steam Input can use it directly. A
+drivers for them built in:
+
+- DualShock 3: `hid-sony`.
+- DualShock 4: `hid-playstation` on kernel 6.2 and later, `hid-sony` on older kernels.
+- DualSense: `hid-playstation`, on kernel 5.12 and later.
+
+Plug the controller in or pair it over Bluetooth, and games that use SDL or Steam Input can use it directly. A
 DualShock 3 needs to be plugged in by USB once before it can pair over Bluetooth.
 
 ## Supported controllers
@@ -95,34 +99,35 @@ task points at the new location. Scp4Windows tells you when it doesn't match.
   player number.
 - The bottom of the controller panel shows live input and the report rate, so you can check everything works
   without starting a game. "Test rumble" buzzes the selected controller.
-- Underneath are three timing tiles. "Time between updates" is how often the controller reports (about 4 ms over
-  USB). "Delay added by Scp4Windows" is the time between receiving an update and passing it to the virtual Xbox
-  controller (well under a millisecond, shown once you move something). "Gaps over 20 ms" counts the pauses in
-  the last minute that would feel like stutter; they're also written to the log.
+- Underneath are three timing tiles. "Time between updates" is how often the controller reports, about every
+  4 ms over USB. "Delay added by Scp4Windows" is the time between receiving an update and passing it to the
+  virtual Xbox controller. It's well under a millisecond and appears once you move something. "Gaps over 20 ms"
+  counts the pauses in the last minute that would feel like stutter. They're also written to the log.
 - Closing the window keeps Scp4Windows running in the system tray. Use "Exit Scp4Windows" or the tray menu to quit.
 
 Button layout: Cross = A, Circle = B, Square = X, Triangle = Y, L1/R1 = bumpers, L2/R2 = triggers,
 L3/R3 = stick clicks, Share/Create = Back, Options = Start, PS = Guide. The touchpad click can be set to Back,
 Guide, or nothing.
 
-Settings (saved to `%AppData%\Scp4Windows\settings.json`): stick and trigger deadzones, rumble strength,
-lightbar brightness, player colors, touchpad click, HidHide on/off, the Bluetooth power-off shortcut
-(hold PS + Options for 3 seconds), start with Windows, start minimized, color mode, background and window style.
+Settings are saved to `%AppData%\Scp4Windows\settings.json`. They cover stick and trigger deadzones, rumble
+strength, lightbar brightness, player colors, touchpad click, HidHide on/off, the Bluetooth power-off shortcut
+that turns a controller off when you hold PS + Options for 3 seconds, start with Windows, start minimized, color
+mode, background and window style.
 
 ![The Settings page: presets at the top, then deadzone, rumble and lightbar sliders](docs/settings.png)
 
 ### Presets
 
-Settings > Presets saves the current look (color mode, background) and controller settings (deadzones, rumble,
-lightbar brightness, player colors, touchpad click) under a name. "Apply" switches back to it later, and the
+Settings > Presets saves the current look and controller settings under a name: color mode and background, plus
+deadzones, rumble, lightbar brightness, player colors and touchpad click. "Apply" switches back to it later, and the
 preset matching your current settings is marked "In use". Saving with an existing name updates that preset, and
 deleting one takes two clicks. Windows options such as start with Windows and HidHide, and the window style,
 aren't part of a preset, so applying one never changes system settings or restarts Scp4Windows. The classic
 window has the same presets in its bottom bar.
 
-### Backgrounds (modern window)
+### Backgrounds
 
-Settings > Appearance > Background:
+The modern window can show a moving background, chosen under Settings > Appearance > Background:
 
 - PS3 waves: four see-through sheets that fold over and catch the light where you see them edge-on, with tiny
   sparkles riding on them.
@@ -135,26 +140,27 @@ Settings > Appearance > Background:
 The PS3 and line waves warm up each time the window opens, like a PS3 starting: for a few seconds the waves are
 disjointed, scattered and running every which way, then they come together into one calm flow.
 
-The color can change every month (like the consoles' menus), follow player 1's lightbar or the Windows accent
-color, or be any color you pick. Dark mode uses deep shades and light mode pastel ones.
+The color can change every month, as on the consoles' menus. It can also follow player 1's lightbar or the
+Windows accent color, or be any color you pick. Dark mode uses deep shades and light mode pastel ones.
 
-Background motion can be "Always moving" (also while you use other apps), "Only while Scp4Windows is active", or
-"Off" (a still picture). Until you choose, it follows the Animation effects switch in Windows (Settings >
-Accessibility > Visual effects): moving if that's on, still if it's off. Even when always moving, it holds still
-whenever nobody can see it: Scp4Windows in the tray, the window you're using completely covering it, or a
-full-screen game, video or presentation running. The waves are plotted straight into a bitmap rather than
-drawn as WPF shapes (the PS3 and PSP sheets at half resolution, since they're soft anyway), which keeps a moving
-background at a few percent of one CPU core.
+Background motion has three choices. "Always moving" keeps it moving while you use other apps too, "Only while
+Scp4Windows is active" pauses it when you switch away, and "Off" shows a still picture. Until you choose, it
+follows the Animation effects switch in Windows, under Settings > Accessibility > Visual effects: moving if that's
+on, still if it's off. Even when always moving, it holds still whenever nobody can see it: Scp4Windows in the
+tray, the window you're using completely covering it, or a full-screen game, video or presentation running.
+
+The waves are plotted straight into a bitmap rather than drawn as WPF shapes, and the soft PS3 and PSP sheets are
+drawn at half resolution. That keeps a moving background at a few percent of one CPU core.
 
 ### Window style
 
-- Modern (the default): a Windows 11 look that follows your light/dark setting, or pick one under Settings >
-  Appearance > Color mode. A sidebar switches between Controllers, Settings and Log; the Controllers page shows
-  a card per controller and a live drawing of what you press.
+- Modern, the default: a Windows 11 look that follows your light/dark setting, or pick one under Settings >
+  Appearance > Color mode. A sidebar switches between Controllers, Settings and Log, and the Controllers page
+  shows a card per controller and a live drawing of what you press.
 - Classic: the original compact window with everything on one screen.
 
-Switch under Settings > Appearance > Window style (modern) or Window style (classic), then click "Restart now".
-Your controllers pause for about a second while Scp4Windows restarts.
+To switch, go to Settings > Appearance > Window style in the modern window, or Window style in the classic one,
+then click "Restart now". Your controllers pause for about a second while Scp4Windows restarts.
 
 ### Command line
 
