@@ -188,7 +188,7 @@ public static class AutoStart
         }
         catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
         {
-            error = "The administrator prompt was cancelled.";
+            error = "The administrator prompt was canceled.";
             return -1;
         }
     }

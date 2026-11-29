@@ -8,8 +8,8 @@ namespace Scp4Windows.UI.Modern;
 /// <summary>
 /// Draws the controller (a charcoal pad with a bold outline, a round plate behind the D-pad and the face buttons,
 /// deep stick wells, shoulder buttons peeking out at the top) and lights up whatever is pressed: buttons, D-pad,
-/// stick positions and how far each trigger is pulled. Pressed face buttons glow in their own colour, everything
-/// else in the Windows accent colour. The DualShock 3 gets the classic wide DualShock shape; the DualShock 4 and
+/// stick positions and how far each trigger is pulled. Pressed face buttons glow in their own color, everything
+/// else in the Windows accent color. The DualShock 3 gets the classic wide DualShock shape; the DualShock 4 and
 /// DualSense their own deeper one, with the big touchpad between the D-pad and the face buttons, right above the
 /// sticks, and the PS button between the sticks. Drawn at a fixed design size; put it in a Viewbox to scale it.
 /// </summary>
@@ -29,8 +29,8 @@ public sealed class LiveInputView : FrameworkElement
     private sealed record Layout(
         Geometry Body, double Height, double ShoulderBase,
         double DpadX, double ClusterY, double PlateRadius,
-        double ArmInner, double ArmOuter, double ArmHalf, // D-pad buttons: point, outer end and half width, from the D-pad's centre
-        double FaceOffset, double FaceRadius,             // face buttons around their centre
+        double ArmInner, double ArmOuter, double ArmHalf, // D-pad buttons: point, outer end and half width, from the D-pad's center
+        double FaceOffset, double FaceRadius,             // face buttons around their center
         double StickX, double StickY, double WellRadius, double CapRadius, double StickTravel)
     {
         /// <summary>Where the drawing starts: just above the tips of L2/R2.</summary>
@@ -87,13 +87,13 @@ public sealed class LiveInputView : FrameworkElement
     private const double PadHalf = 88;                 // half its width
     private static readonly Geometry Touchpad = CreateTouchpad();
     private static readonly Rect ShareRect = new(163, 80, 10, 26);
-    private static readonly Point PsCentreModern = new(280, 200);
+    private static readonly Point PsCenterModern = new(280, 200);
 
     private static readonly Geometry ClassicSilhouette = CreateSilhouette(ClassicLayout, touchpad: false);
     private static readonly Geometry ModernSilhouette = CreateSilhouette(ModernLayout, touchpad: true);
 
     /// <summary>
-    /// The controller's outline with its sticks, D-pad, face buttons (and touchpad) cut out: a small one-colour
+    /// The controller's outline with its sticks, D-pad, face buttons (and touchpad) cut out: a small one-color
     /// picture of the controller, as on its card in the controller list.
     /// </summary>
     internal static Geometry Silhouette(ControllerKind kind) =>
@@ -119,7 +119,7 @@ public sealed class LiveInputView : FrameworkElement
 
     private Typeface _labelFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
-    // The pad's own colours, the same in light and dark mode: it's a picture of a black controller.
+    // The pad's own colors, the same in light and dark mode: it's a picture of a black controller.
     private static readonly Brush BodyFill = Frozen(new LinearGradientBrush(Color.FromRgb(0x5C, 0x5C, 0x5C), Color.FromRgb(0x3A, 0x3A, 0x3A), 90));
     private static readonly Pen BodyEdge = Frozen(new Pen(Solid(0x0E, 0x0E, 0x0E), 3) { LineJoin = PenLineJoin.Round });
     private static readonly Brush PlateFill = Solid(0x33, 0x33, 0x33);
@@ -135,11 +135,11 @@ public sealed class LiveInputView : FrameworkElement
     private static readonly Pen CapRing = Frozen(new Pen(Solid(0x55, 0x55, 0x55), 3));
     private static readonly Pen Crosshair = Frozen(new Pen(Solid(0x38, 0x38, 0x38), 1));
 
-    // Face button symbols in their traditional colours.
-    private static readonly Color TriangleColour = Color.FromRgb(0x3F, 0xC4, 0xA6);
-    private static readonly Color CircleColour = Color.FromRgb(0xE8, 0x4F, 0x5F);
-    private static readonly Color CrossColour = Color.FromRgb(0x78, 0xA6, 0xE8);
-    private static readonly Color SquareColour = Color.FromRgb(0xE3, 0x82, 0xB8);
+    // Face button symbols in their traditional colors.
+    private static readonly Color TriangleColor = Color.FromRgb(0x3F, 0xC4, 0xA6);
+    private static readonly Color CircleColor = Color.FromRgb(0xE8, 0x4F, 0x5F);
+    private static readonly Color CrossColor = Color.FromRgb(0x78, 0xA6, 0xE8);
+    private static readonly Color SquareColor = Color.FromRgb(0xE3, 0x82, 0xB8);
 
     private enum Symbol { Triangle, Circle, Cross, Square }
 
@@ -260,13 +260,13 @@ public sealed class LiveInputView : FrameworkElement
 
         // Face buttons.
         double o = l.FaceOffset, r = l.FaceRadius;
-        FaceButton(dc, new Point(faceX, l.ClusterY - o), r, Symbol.Triangle, TriangleColour, s.Has(PadButtons.Triangle));
-        FaceButton(dc, new Point(faceX + o, l.ClusterY), r, Symbol.Circle, CircleColour, s.Has(PadButtons.Circle));
-        FaceButton(dc, new Point(faceX, l.ClusterY + o), r, Symbol.Cross, CrossColour, s.Has(PadButtons.Cross));
-        FaceButton(dc, new Point(faceX - o, l.ClusterY), r, Symbol.Square, SquareColour, s.Has(PadButtons.Square));
+        FaceButton(dc, new Point(faceX, l.ClusterY - o), r, Symbol.Triangle, TriangleColor, s.Has(PadButtons.Triangle));
+        FaceButton(dc, new Point(faceX + o, l.ClusterY), r, Symbol.Circle, CircleColor, s.Has(PadButtons.Circle));
+        FaceButton(dc, new Point(faceX, l.ClusterY + o), r, Symbol.Cross, CrossColor, s.Has(PadButtons.Cross));
+        FaceButton(dc, new Point(faceX - o, l.ClusterY), r, Symbol.Square, SquareColor, s.Has(PadButtons.Square));
 
         bool dualSense = _kind is ControllerKind.DualSense or ControllerKind.DualSenseEdge;
-        Point psCentre;
+        Point psCenter;
         double psRadius;
         if (_kind == ControllerKind.DualShock3)
         {
@@ -276,7 +276,7 @@ public sealed class LiveInputView : FrameworkElement
             dc.DrawGeometry(start ? _accent : DarkPart, ButtonEdge, Polygon(new(325, 148), new(339, 155), new(325, 162)));
             Label(dc, "SELECT", new Point(229, 175), 7.5, Marking);
             Label(dc, "START", new Point(331, 175), 7.5, Marking);
-            psCentre = new Point(280, 200);
+            psCenter = new Point(280, 200);
             psRadius = 12;
         }
         else
@@ -291,26 +291,26 @@ public sealed class LiveInputView : FrameworkElement
             Label(dc, dualSense ? "CREATE" : "SHARE", new Point(ShareRect.X + ShareRect.Width / 2, ShareRect.Y - 8), 7, Marking);
             Label(dc, "OPTIONS", new Point(options.X + options.Width / 2, options.Y - 8), 7, Marking);
 
-            psCentre = PsCentreModern;
+            psCenter = PsCenterModern;
             psRadius = 15;
             if (dualSense)
             {
                 // Microphone mute, just below the PS button.
                 dc.DrawRoundedRectangle(s.Has(PadButtons.Mute) ? _accent : DarkPart, ButtonEdge,
-                    new Rect(psCentre.X - 11, psCentre.Y + 22, 22, 7), 3.5, 3.5);
+                    new Rect(psCenter.X - 11, psCenter.Y + 22, 22, 7), 3.5, 3.5);
             }
             else
             {
                 // The DualShock 4's speaker: a small grid of holes below the PS button.
                 for (int row = 0; row < 3; row++)
                     for (int col = 0; col < 7; col++)
-                        dc.DrawEllipse(DarkPart, null, new Point(psCentre.X - 15 + col * 5, psCentre.Y + 26 + row * 5), 1.3, 1.3);
+                        dc.DrawEllipse(DarkPart, null, new Point(psCenter.X - 15 + col * 5, psCenter.Y + 26 + row * 5), 1.3, 1.3);
             }
         }
 
         bool ps = s.Has(PadButtons.PS);
-        dc.DrawEllipse(ps ? _accent : DarkPart, ButtonEdge, psCentre, psRadius, psRadius);
-        PlayStationLogo(dc, psCentre, psRadius, ps ? _onAccent : Marking);
+        dc.DrawEllipse(ps ? _accent : DarkPart, ButtonEdge, psCenter, psRadius, psRadius);
+        PlayStationLogo(dc, psCenter, psRadius, ps ? _onAccent : Marking);
 
         Stick(dc, l, new Point(l.StickX, l.StickY), s.LX, s.LY, s.Has(PadButtons.L3), "L3");
         Stick(dc, l, new Point(DesignWidth - l.StickX, l.StickY), s.RX, s.RY, s.Has(PadButtons.R3), "R3");
@@ -319,7 +319,7 @@ public sealed class LiveInputView : FrameworkElement
 
     // ---------------------------------------------------------------- parts
 
-    /// <summary>An analogue trigger: fills up as it's pulled and shows how far.</summary>
+    /// <summary>An analog trigger: fills up as it's pulled and shows how far.</summary>
     private void Trigger(DrawingContext dc, Rect r, string label, byte value)
     {
         dc.DrawRoundedRectangle(ButtonFill, ButtonEdge, r, 7, 7);
@@ -330,7 +330,7 @@ public sealed class LiveInputView : FrameworkElement
             dc.DrawRectangle(_accent, null, new Rect(r.X, r.Y, r.Width * fraction, r.Height));
             dc.Pop();
         }
-        // Only the tip shows above the bumper in front; centre the label in it.
+        // Only the tip shows above the bumper in front; center the label in it.
         Label(dc, value > 0 ? $"{label} {value * 100 / 255}%" : label, new Point(r.X + r.Width / 2, r.Y + TriggerShows / 2 + 0.5), 8.5,
               fraction > 0.5 ? _onAccent : Marking);
     }
@@ -338,23 +338,23 @@ public sealed class LiveInputView : FrameworkElement
     private void Bumper(DrawingContext dc, Rect r, string label, bool pressed)
     {
         dc.DrawRoundedRectangle(pressed ? _accent : ButtonFill, ButtonEdge, r, 7, 7);
-        // The body covers the rest; centre the label in what shows.
+        // The body covers the rest; center the label in what shows.
         Label(dc, label, new Point(r.X + r.Width / 2, r.Y + BumperShows / 2 + 0.5), 8.5, pressed ? _onAccent : Marking);
     }
 
     /// <summary>
-    /// One D-pad button, pointing along <paramref name="dir"/> from the D-pad's centre, as on a DualShock: a
+    /// One D-pad button, pointing along <paramref name="dir"/> from the D-pad's center, as on a DualShock: a
     /// rectangle on the outside that comes to a point towards the middle, where the four buttons' points meet with
     /// thin diagonal gaps between them.
     /// </summary>
     private void DpadArm(DrawingContext dc, Layout l, Vector dir, bool pressed)
     {
-        var centre = new Point(l.DpadX, l.ClusterY);
+        var center = new Point(l.DpadX, l.ClusterY);
         var perp = new Vector(-dir.Y, dir.X);
         double half = l.ArmHalf, outer = l.ArmOuter, point = l.ArmInner;
-        double square = point + half; // where the 45° edges down to the point begin
+        double square = point + half; // where the 45-degree edges down to the point begin
         const double corner = 3;      // rounding of the outer corners
-        Point At(double along, double across) => centre + dir * along + perp * across;
+        Point At(double along, double across) => center + dir * along + perp * across;
 
         var shape = new StreamGeometry();
         using (var c = shape.Open())
@@ -378,12 +378,12 @@ public sealed class LiveInputView : FrameworkElement
         dc.DrawGeometry(pressed ? _onAccent : Marking, null, Polygon(tip, baseMid + perp * width, baseMid - perp * width));
     }
 
-    private static void FaceButton(DrawingContext dc, Point c, double radius, Symbol symbol, Color colour, bool pressed)
+    private static void FaceButton(DrawingContext dc, Point c, double radius, Symbol symbol, Color color, bool pressed)
     {
-        // A pressed button lights up in its own colour, with the symbol in white.
-        dc.DrawEllipse(pressed ? new SolidColorBrush(colour) : ButtonFill, ButtonEdge, c, radius, radius);
+        // A pressed button lights up in its own color, with the symbol in white.
+        dc.DrawEllipse(pressed ? new SolidColorBrush(color) : ButtonFill, ButtonEdge, c, radius, radius);
         double k = radius / 14; // the symbols were drawn for a 14 px button
-        var pen = new Pen(pressed ? Brushes.White : new SolidColorBrush(colour), 2.2 * k) { LineJoin = PenLineJoin.Round };
+        var pen = new Pen(pressed ? Brushes.White : new SolidColorBrush(color), 2.2 * k) { LineJoin = PenLineJoin.Round };
         switch (symbol)
         {
             case Symbol.Triangle:
@@ -402,9 +402,9 @@ public sealed class LiveInputView : FrameworkElement
         }
     }
 
-    // The PlayStation logo on the PS button, as on the DualShock 3 and later, in one colour like on the button:
+    // The PlayStation logo on the PS button, as on the DualShock 3 and later, in one color like on the button:
     // a tall P standing upright, with an open slot between its stem and its bowl, in front of a wide S lying flat
-    // on the ground behind it. Traced in a 1600x1100 box (centre about 800, 555) and scaled to the button.
+    // on the ground behind it. Traced in a 1600x1100 box (center about 800, 555) and scaled to the button.
 
     /// <summary>The P: stem, slanted foot, bowl, and the slot down the inside of the bowl.</summary>
     private static readonly Geometry LogoP = Frozen(Geometry.Parse(
@@ -423,10 +423,10 @@ public sealed class LiveInputView : FrameworkElement
         "M 633,728 L 365,823 C 330,838 340,872 395,883 C 410,885 425,880 425,880 L 633,810 Z " +
         "M 853,860 L 1160,755 C 1220,742 1285,745 1282,768 C 1278,790 1240,803 1225,808 L 853,933 Z"));
 
-    private static void PlayStationLogo(DrawingContext dc, Point centre, double buttonRadius, Brush brush)
+    private static void PlayStationLogo(DrawingContext dc, Point center, double buttonRadius, Brush brush)
     {
         double scale = buttonRadius * 0.00117; // about 1.6 button radii wide, clear of the rim
-        dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, centre.X - 800 * scale, centre.Y - 555 * scale));
+        dc.PushTransform(new MatrixTransform(scale, 0, 0, scale, center.X - 800 * scale, center.Y - 555 * scale));
         dc.DrawGeometry(brush, null, LogoS);
         dc.DrawGeometry(brush, null, LogoP);
         dc.Pop();

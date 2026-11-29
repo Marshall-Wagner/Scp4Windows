@@ -6,13 +6,13 @@ using System.Text;
 namespace Scp4Windows.UI;
 
 /// <summary>
-/// The app's icon: a black DualShock seen from above, with the grey D-pad, the four coloured face buttons and
+/// The app's icon: a black DualShock seen from above, with the gray D-pad, the four colored face buttons and
 /// both sticks. A thin dark edge and a lighter top make it stand out on light and dark backgrounds alike. Drawn
 /// in code at whatever size is needed, so it's sharp in the title bar and the taskbar. app.ico (the exe's own
 /// icon, shown in Explorer and on shortcuts) is saved from this same drawing with <see cref="WriteIco"/>.
 ///
-/// The tray gets a simpler version (<see cref="CreateTray"/>): at 16 pixels the rim and the coloured buttons only
-/// blur into a halo, so there it's a plain one-colour silhouette, like Windows' own tray icons.
+/// The tray gets a simpler version (<see cref="CreateTray"/>): at 16 pixels the rim and the colored buttons only
+/// blur into a halo, so there it's a plain one-color silhouette, like Windows' own tray icons.
 /// </summary>
 internal static class AppIcon
 {
@@ -71,7 +71,7 @@ internal static class AppIcon
 
     /// <summary>
     /// The tray version: the controller as one solid shape with the sticks cut out, and the D-pad and face
-    /// buttons too when there's room. No rim and no colours, so it stays crisp at 16 pixels.
+    /// buttons too when there's room. No rim and no colors, so it stays crisp at 16 pixels.
     /// </summary>
     internal static Bitmap RenderTray(int size, bool lightTaskbar)
     {
@@ -166,7 +166,7 @@ internal static class AppIcon
             }
         }
 
-        // Face buttons: coloured dots, or on the biggest sizes dark buttons with their coloured symbols
+        // Face buttons: colored dots, or on the biggest sizes dark buttons with their colored symbols
         // (triangle green, circle red, cross blue, square pink).
         const float faceX = 64 - dpadX, offset = 4.6f;
         var triangle = Color.FromArgb(0x3F, 0xC4, 0xA6);
@@ -201,7 +201,7 @@ internal static class AppIcon
             }
         }
 
-        // Sticks: dark wells with grey caps, low in the middle.
+        // Sticks: dark wells with gray caps, low in the middle.
         using (var well = new SolidBrush(Color.FromArgb(0x12, 0x12, 0x12)))
         using (var cap = new SolidBrush(Color.FromArgb(0x80, 0x80, 0x80)))
         {
@@ -292,7 +292,7 @@ internal static class AppIcon
             w.Write((byte)(size >= 256 ? 0 : size));
             w.Write((byte)0);   // no palette
             w.Write((byte)0);   // reserved
-            w.Write((short)1);  // colour planes
+            w.Write((short)1);  // color planes
             w.Write((short)32); // bits per pixel
             w.Write(png.Length);
             w.Write(offset);

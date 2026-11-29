@@ -1,9 +1,9 @@
 namespace Scp4Windows.Core;
 
-/// <summary>Colours for the modern window's background.</summary>
+/// <summary>Colors for the modern window's background.</summary>
 public static class BackgroundPalette
 {
-    /// <summary>One colour per month, January first: cool in winter, fresh in spring, bright in summer, warm in autumn.</summary>
+    /// <summary>One color per month, January first: cool in winter, fresh in spring, bright in summer, warm in autumn.</summary>
     private static readonly string[] Months =
     [
         "#6F86A8", // January: frost
@@ -22,7 +22,7 @@ public static class BackgroundPalette
 
     public static string ForMonth(int month) => Months[(((month - 1) % 12) + 12) % 12];
 
-    /// <summary>The "#RRGGBB" colour <paramref name="settings"/> asks for, except the Windows accent (the UI knows that one).</summary>
+    /// <summary>The "#RRGGBB" color <paramref name="settings"/> asks for, except the Windows accent (the UI knows that one).</summary>
     public static string Resolve(AppSettings settings, DateTime now, string accent) => settings.BackgroundTint switch
     {
         BackgroundTint.PlayerOne => settings.PlayerColors[0],

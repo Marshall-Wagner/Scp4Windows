@@ -233,7 +233,7 @@ public sealed class MainForm : Form
 
         var colors = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0, 4, 0, 4) };
         colors.Controls.AddRange(_colorButtons);
-        Row("Player colours (1-4)", colors);
+        Row("Player colors (1-4)", colors);
 
         _windowStyle.Items.AddRange(["Modern", "Classic"]);
         var style = new FlowLayoutPanel { AutoSize = true, WrapContents = false, Margin = new Padding(0) };
@@ -492,7 +492,7 @@ public sealed class MainForm : Form
         if (_tick % 30 == 1 && _host.CheckConflicts())
         {
             _conflictLabel.Visible = _host.Conflicts.Length > 0;
-            _conflictLabel.Text = "⚠ " + _host.ConflictMessage;
+            _conflictLabel.Text = _host.ConflictMessage;
         }
 
         if (_tick % 10 == 0) _host.SaveSettingsIfDirty();

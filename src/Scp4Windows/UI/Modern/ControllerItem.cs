@@ -47,13 +47,13 @@ public sealed class ControllerItem : INotifyPropertyChanged
     public bool HasBattery { get => _hasBattery; private set => Set(ref _hasBattery, value); }
     public bool IsBluetooth { get => _isBluetooth; private set => Set(ref _isBluetooth, value); }
 
-    /// <summary>The player's lightbar colour (at full brightness).</summary>
+    /// <summary>The player's lightbar color (at full brightness).</summary>
     public Brush LightBrush { get => _lightBrush; private set => Set(ref _lightBrush, value); }
 
-    /// <summary>A small picture of this kind of controller, shown on the lightbar colour.</summary>
+    /// <summary>A small picture of this kind of controller, shown on the lightbar color.</summary>
     public Geometry? Silhouette { get => _silhouette; private set => Set(ref _silhouette, value); }
 
-    /// <summary>White, or dark on a light lightbar colour so the picture stays visible.</summary>
+    /// <summary>White, or dark on a light lightbar color so the picture stays visible.</summary>
     public Brush SilhouetteBrush { get => _silhouetteBrush; private set => Set(ref _silhouetteBrush, value); }
 
     public void Refresh(AppSettings settings)

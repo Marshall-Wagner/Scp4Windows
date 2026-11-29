@@ -23,14 +23,14 @@ namespace Scp4Windows.UI.Modern;
 /// </summary>
 public partial class ModernWindow : Window
 {
-    /// <summary>Lightbar colours offered in the picker (black turns the lightbar off).</summary>
+    /// <summary>Lightbar colors offered in the picker (black turns the lightbar off).</summary>
     private static readonly string[] PresetColors =
     [
         "#0050FF", "#00C8FF", "#00B39B", "#00D23C", "#7CFF00", "#FFD200", "#FF7A00", "#FF1E1E",
         "#FF4F7A", "#FF2ABE", "#FF00FF", "#8A2BE2", "#3A2BFF", "#FFFFFF", "#808080", "#000000",
     ];
 
-    /// <summary>Colour picker target meaning "the background" rather than a player 0 to 3.</summary>
+    /// <summary>Color picker target meaning "the background" rather than a player 0 to 3.</summary>
     private const int BackgroundColorTarget = 4;
 
     /// <summary>Theme brushes made more solid while a background is shown, so text on cards stays readable.</summary>
@@ -554,7 +554,7 @@ public partial class ModernWindow : Window
     {
         var mode = ToThemeMode(_settings.Theme);
         if (Application.Current is { } app && app.ThemeMode.Value != mode.Value) app.ThemeMode = mode;
-        Live.InvalidateVisual(); // drawn by hand, so it needs a nudge to pick up the new colours
+        Live.InvalidateVisual(); // drawn by hand, so it needs a nudge to pick up the new colors
         ApplyBackground();       // deep shades in dark mode, pastel in light mode
     }
 
@@ -591,7 +591,7 @@ public partial class ModernWindow : Window
 
     private void OnBackgroundSwatchClick(object sender, RoutedEventArgs e)
     {
-        OpenColorPicker(BackgroundColorTarget, "Background colour", BackgroundHex(), BackgroundSwatch);
+        OpenColorPicker(BackgroundColorTarget, "Background color", BackgroundHex(), BackgroundSwatch);
     }
 
     private void OnMotionChanged(object sender, SelectionChangedEventArgs e)
@@ -637,10 +637,10 @@ public partial class ModernWindow : Window
         BackgroundSwatch.Background = BrushFromHex(hex);
         BackgroundColorCard.Description = _settings.BackgroundTint switch
         {
-            BackgroundTint.Month => $"{DateTime.Now:MMMM}'s colour; it changes every month. Click the swatch to pick your own.",
-            BackgroundTint.PlayerOne => "Follows player 1's lightbar colour. Click the swatch to pick your own.",
-            BackgroundTint.Accent => "Follows the accent colour chosen in Windows Settings.",
-            _ => "Click the swatch to pick a different colour.",
+            BackgroundTint.Month => $"{DateTime.Now:MMMM}'s color; it changes every month. Click the swatch to pick your own.",
+            BackgroundTint.PlayerOne => "Follows player 1's lightbar color. Click the swatch to pick your own.",
+            BackgroundTint.Accent => "Follows the accent color chosen in Windows Settings.",
+            _ => "Click the swatch to pick a different color.",
         };
     }
 
@@ -749,13 +749,13 @@ public partial class ModernWindow : Window
         RebuildPresetList();
     }
 
-    // Player colours
+    // Player colors
 
     private void OnSwatchClick(object sender, RoutedEventArgs e)
     {
         int player = Array.IndexOf(_swatches, sender);
         if (player < 0) return;
-        OpenColorPicker(player, $"Player {player + 1} colour", _settings.PlayerColors[player], (UIElement)sender);
+        OpenColorPicker(player, $"Player {player + 1} color", _settings.PlayerColors[player], (UIElement)sender);
     }
 
     private void OpenColorPicker(int target, string title, string hex, UIElement anchor)
@@ -812,7 +812,7 @@ public partial class ModernWindow : Window
         {
             var c = _settings.GetPlayerColor(i);
             _swatches[i].Background = BrushFromHex($"#{c.R:X2}{c.G:X2}{c.B:X2}");
-            // Readable number on light and dark colours.
+            // Readable number on light and dark colors.
             double luminance = (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255;
             _swatches[i].Foreground = luminance > 0.6 ? Brushes.Black : Brushes.White;
         }

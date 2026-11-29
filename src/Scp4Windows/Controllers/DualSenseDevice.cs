@@ -28,7 +28,7 @@ public sealed class DualSenseDevice : GamepadDevice
     private const byte Flag2CompatibleVibration2 = 0x04;
     private const byte LightbarSetupLightOut = 0x02;
 
-    // Same player-LED patterns the PS5 uses: 1 = centre, 2 = inner pair, 3 = centre + outer, 4 = four.
+    // Same player-LED patterns the PS5 uses: 1 = center, 2 = inner pair, 3 = center + outer, 4 = four.
     private static readonly byte[] PlayerLedPatterns = [0x04, 0x0A, 0x15, 0x1B, 0x1F];
 
     private bool _useVibrationV2;
@@ -152,7 +152,7 @@ public sealed class DualSenseDevice : GamepadDevice
     {
         if (!_ledsReset)
         {
-            // Fade out the power-on light animation first, otherwise the pad ignores our lightbar colour.
+            // Fade out the power-on light animation first, otherwise the pad ignores our lightbar color.
             Send(c =>
             {
                 c[OValidFlag2] = Flag2LightbarSetupEnable;

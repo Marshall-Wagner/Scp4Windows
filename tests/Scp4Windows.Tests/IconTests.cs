@@ -41,7 +41,7 @@ public class IconTests
     [InlineData(16, true)]
     [InlineData(16, false)]
     [InlineData(24, true)]
-    public void TrayIconIsOneSolidColourThatSuitsTheTaskbar(int size, bool lightTaskbar)
+    public void TrayIconIsOneSolidColorThatSuitsTheTaskbar(int size, bool lightTaskbar)
     {
         using var image = AppIcon.RenderTray(size, lightTaskbar);
         var middle = image.GetPixel(size / 2, size / 3); // the body, above the sticks

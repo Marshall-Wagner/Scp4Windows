@@ -169,7 +169,7 @@
             </Setter>
         </Style>
 
-        <!-- Colour swatch -->
+        <!-- Color swatch -->
         <Style x:Key="Swatch" TargetType="Button">
             <Setter Property="Width" Value="36" />
             <Setter Property="Height" Value="28" />
@@ -386,7 +386,7 @@
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
                                         <Border Width="52" Height="52" CornerRadius="10" Background="{Binding LightBrush}" Margin="0,0,18,0"
-                                                ToolTip="Lightbar colour for this player">
+                                                ToolTip="Lightbar color for this player">
                                             <Path Data="{Binding Silhouette}" Fill="{Binding SilhouetteBrush}" Stretch="Uniform"
                                                   Width="38" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
@@ -513,14 +513,14 @@
 
                         <TextBlock Text="Sticks and triggers" Style="{StaticResource SectionHeader}" />
                         <local:SettingCard Icon="&#xE7FC;" Header="Left stick deadzone"
-                                           Description="Ignores small movements near the centre. Raise it if the stick drifts on its own.">
+                                           Description="Ignores small movements near the center. Raise it if the stick drifts on its own.">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="LeftDzValue" Style="{StaticResource SliderValue}" />
                                 <Slider x:Name="LeftDz" Maximum="50" ValueChanged="OnSliderChanged" />
                             </StackPanel>
                         </local:SettingCard>
                         <local:SettingCard Icon="&#xE7FC;" Header="Right stick deadzone"
-                                           Description="Ignores small movements near the centre. Raise it if the stick drifts on its own.">
+                                           Description="Ignores small movements near the center. Raise it if the stick drifts on its own.">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock x:Name="RightDzValue" Style="{StaticResource SliderValue}" />
                                 <Slider x:Name="RightDz" Maximum="50" ValueChanged="OnSliderChanged" />
@@ -547,8 +547,8 @@
                                 <Slider x:Name="BrightnessSlider" Maximum="100" ValueChanged="OnSliderChanged" />
                             </StackPanel>
                         </local:SettingCard>
-                        <local:SettingCard Icon="&#xE790;" Header="Player colours"
-                                           Description="The lightbar shows the colour of the controller's player number. Click one to change it.">
+                        <local:SettingCard Icon="&#xE790;" Header="Player colors"
+                                           Description="The lightbar shows the color of the controller's player number. Click one to change it.">
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="Swatch1" Style="{StaticResource Swatch}" Content="1" Click="OnSwatchClick" />
                                 <Button x:Name="Swatch2" Style="{StaticResource Swatch}" Content="2" Click="OnSwatchClick" Margin="8,0,0,0" />
@@ -585,7 +585,7 @@
                         </local:SettingCard>
 
                         <TextBlock Text="Appearance" Style="{StaticResource SectionHeader}" />
-                        <local:SettingCard Icon="&#xE793;" Header="Colour mode" Description="Light or dark. Follows Windows unless you pick one.">
+                        <local:SettingCard Icon="&#xE793;" Header="Color mode" Description="Light or dark. Follows Windows unless you pick one.">
                             <ComboBox x:Name="ThemeBox" Width="220" SelectionChanged="OnThemeChanged">
                                 <ComboBoxItem Content="Use Windows setting" />
                                 <ComboBoxItem Content="Light" />
@@ -605,15 +605,15 @@
                                 <ComboBoxItem Content="Particles" Tag="Particles" ToolTip="Soft lights drifting upwards" />
                             </ComboBox>
                         </local:SettingCard>
-                        <local:SettingCard x:Name="BackgroundColorCard" Icon="&#xE790;" Header="Background colour"
-                                           Description="Click the swatch to pick your own colour.">
+                        <local:SettingCard x:Name="BackgroundColorCard" Icon="&#xE790;" Header="Background color"
+                                           Description="Click the swatch to pick your own color.">
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BackgroundSwatch" Style="{StaticResource Swatch}" Margin="0,0,12,0" Click="OnBackgroundSwatchClick"
-                                        ToolTip="Pick a colour" />
+                                        ToolTip="Pick a color" />
                                 <ComboBox x:Name="TintBox" Width="220" SelectionChanged="OnTintChanged">
                                     <ComboBoxItem Content="Changes every month" />
-                                    <ComboBoxItem Content="Player 1 light colour" />
-                                    <ComboBoxItem Content="Windows accent colour" />
+                                    <ComboBoxItem Content="Player 1 light color" />
+                                    <ComboBoxItem Content="Windows accent color" />
                                     <ComboBoxItem Content="Custom" />
                                 </ComboBox>
                             </StackPanel>
@@ -662,7 +662,7 @@
             </Grid>
         </Border>
 
-        <!-- Colour picker for a player swatch -->
+        <!-- Color picker for a player swatch -->
         <Popup x:Name="ColorPopup" StaysOpen="False" AllowsTransparency="True" Placement="Bottom" PopupAnimation="Fade">
             <Border Background="{DynamicResource SolidBackgroundFillColorTertiaryBrush}"
                     BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8"
@@ -675,7 +675,7 @@
                                Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
                     <UniformGrid x:Name="PresetGrid" Columns="8" />
                     <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                        <TextBox x:Name="HexBox" Width="110" KeyDown="OnHexKeyDown" ToolTip="Any colour as #RRGGBB" />
+                        <TextBox x:Name="HexBox" Width="110" KeyDown="OnHexKeyDown" ToolTip="Any color as #RRGGBB" />
                         <Button Content="Apply" Margin="8,0,0,0" Click="OnApplyHex" />
                     </StackPanel>
                     <TextBlock x:Name="HexError" Visibility="Collapsed" Margin="0,6,0,0" FontSize="12"

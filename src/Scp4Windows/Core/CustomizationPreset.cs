@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Scp4Windows.Core;
 
 /// <summary>
-/// A named snapshot of everything you can customise: the look (colour mode and background) and how the controller
+/// A named snapshot of everything you can customize: the look (color mode and background) and how the controller
 /// feels (deadzones, rumble, lights, touchpad). Windows integration (start with Windows, HidHide, ...) and the window
 /// style are left out on purpose: switching a preset shouldn't change system settings or restart Scp4Windows.
 /// </summary>
@@ -76,7 +76,7 @@ public sealed class CustomizationPreset
     public bool Matches(AppSettings s) =>
         s.Theme == Theme &&
         s.Background == Background &&
-        // Colour choices only matter when there's a background to colour.
+        // Color choices only matter when there's a background to color.
         (Background == BackgroundStyle.None || (s.BackgroundTint == BackgroundTint && s.BackgroundMotion == BackgroundMotion &&
                                                 (BackgroundTint != BackgroundTint.Custom ||
                                                  string.Equals(s.BackgroundColor, BackgroundColor, StringComparison.OrdinalIgnoreCase)))) &&
@@ -88,23 +88,23 @@ public sealed class CustomizationPreset
         s.TouchpadClick == TouchpadClick &&
         s.PlayerColors.SequenceEqual(PlayerColors, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>One line describing the preset, e.g. "Dark, PS3 waves (colour of the month), deadzones 8/8/0%, ...".</summary>
+    /// <summary>One line describing the preset, e.g. "Dark, PS3 waves (color of the month), deadzones 8/8/0%, ...".</summary>
     public string Summary()
     {
         string theme = Theme switch
         {
             ThemePreference.Light => "Light",
             ThemePreference.Dark => "Dark",
-            _ => "Windows colour mode",
+            _ => "Windows color mode",
         };
         string background = Background == BackgroundStyle.None
             ? "no background"
             : $"{Background.DisplayName()} (" + BackgroundTint switch
             {
-                BackgroundTint.PlayerOne => "player 1 colour",
-                BackgroundTint.Accent => "accent colour",
+                BackgroundTint.PlayerOne => "player 1 color",
+                BackgroundTint.Accent => "accent color",
                 BackgroundTint.Custom => BackgroundColor,
-                _ => "colour of the month",
+                _ => "color of the month",
             } + BackgroundMotion switch
             {
                 Core.BackgroundMotion.Off => ", still",

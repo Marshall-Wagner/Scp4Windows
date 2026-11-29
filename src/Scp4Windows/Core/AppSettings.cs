@@ -50,12 +50,12 @@ public static class BackgroundStyles
     };
 }
 
-/// <summary>Where the background's colour comes from.</summary>
+/// <summary>Where the background's color comes from.</summary>
 public enum BackgroundTint
 {
-    Month,     // a different colour each month
-    PlayerOne, // player 1's lightbar colour
-    Accent,    // the Windows accent colour
+    Month,     // a different color each month
+    PlayerOne, // player 1's lightbar color
+    Accent,    // the Windows accent color
     Custom,    // BackgroundColor
 }
 
@@ -180,7 +180,7 @@ public sealed class AppSettings
         foreach (var p in Presets) p.Normalize();
     }
 
-    /// <summary>"#RRGGBB" in capitals, or <paramref name="fallback"/> if <paramref name="hex"/> isn't a colour.</summary>
+    /// <summary>"#RRGGBB" in capitals, or <paramref name="fallback"/> if <paramref name="hex"/> isn't a color.</summary>
     public static string NormalizeHex(string? hex, string fallback)
     {
         string text = (hex ?? "").Trim().TrimStart('#');

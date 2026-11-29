@@ -72,7 +72,7 @@ task points at the new location. Scp4Windows tells you when it doesn't match.
 
 - Connect the controller by USB, or pair it over Bluetooth: hold PS + Share (DS4) or PS + Create (DualSense)
   until the light flashes, then add it in Settings > Bluetooth & devices.
-- Scp4Windows picks it up within a second or two and shows it in the list. The lightbar turns the colour of its
+- Scp4Windows picks it up within a second or two and shows it in the list. The lightbar turns the color of its
   player number.
 - The bottom of the controller panel shows live input and the report rate, so you can check everything works
   without starting a game. "Test rumble" buzzes the selected controller.
@@ -87,15 +87,15 @@ L3/R3 = stick clicks, Share/Create = Back, Options = Start, PS = Guide. The touc
 Guide, or nothing.
 
 Settings (saved to `%AppData%\Scp4Windows\settings.json`): stick and trigger deadzones, rumble strength,
-lightbar brightness, player colours, touchpad click, HidHide on/off, the Bluetooth power-off shortcut
-(hold PS + Options for 3 seconds), start with Windows, start minimized, colour mode, background and window style.
+lightbar brightness, player colors, touchpad click, HidHide on/off, the Bluetooth power-off shortcut
+(hold PS + Options for 3 seconds), start with Windows, start minimized, color mode, background and window style.
 
 ![The Settings page: presets at the top, then deadzone, rumble and lightbar sliders](docs/settings.png)
 
 ### Presets
 
-Settings > Presets saves the current look (colour mode, background) and controller settings (deadzones, rumble,
-lightbar brightness, player colours, touchpad click) under a name. "Apply" switches back to it later, and the
+Settings > Presets saves the current look (color mode, background) and controller settings (deadzones, rumble,
+lightbar brightness, player colors, touchpad click) under a name. "Apply" switches back to it later, and the
 preset matching your current settings is marked "In use". Saving with an existing name updates that preset, and
 deleting one takes two clicks. Windows options such as start with Windows and HidHide, and the window style,
 aren't part of a preset, so applying one never changes system settings or restarts Scp4Windows. The classic
@@ -116,8 +116,8 @@ Settings > Appearance > Background:
 The PS3 and line waves warm up each time the window opens, like a PS3 starting: for a few seconds the waves are
 disjointed, scattered and running every which way, then they come together into one calm flow.
 
-The colour can change every month (like the consoles' menus), follow player 1's lightbar or the Windows accent
-colour, or be any colour you pick. Dark mode uses deep shades and light mode pastel ones.
+The color can change every month (like the consoles' menus), follow player 1's lightbar or the Windows accent
+color, or be any color you pick. Dark mode uses deep shades and light mode pastel ones.
 
 Background motion can be "Always moving" (also while you use other apps), "Only while Scp4Windows is active", or
 "Off" (a still picture). Until you choose, it follows the Animation effects switch in Windows (Settings >
@@ -130,7 +130,7 @@ background at a few percent of one CPU core.
 ### Window style
 
 - Modern (the default): a Windows 11 look that follows your light/dark setting, or pick one under Settings >
-  Appearance > Colour mode. A sidebar switches between Controllers, Settings and Log; the Controllers page shows
+  Appearance > Color mode. A sidebar switches between Controllers, Settings and Log; the Controllers page shows
   a card per controller and a live drawing of what you press.
 - Classic: the original compact window with everything on one screen.
 
@@ -167,7 +167,7 @@ What Scp4Windows does instead:
 
 To remove the task by hand: `schtasks /Delete /TN Scp4Windows /F`
 
-## HidHide behaviour
+## HidHide behavior
 
 While Scp4Windows runs, it adds connected controllers to HidHide's blocked list and itself to the allowed list,
 so games only see the virtual Xbox controller. Everything it added is removed again when it exits. If Scp4Windows

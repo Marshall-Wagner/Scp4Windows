@@ -53,7 +53,7 @@ public sealed class VirtualXbox360 : IDisposable
     ///
     /// Priming: right after Connect, XInput can show leftover stick values on the new pad, and ViGEmBus only
     /// forwards reports that differ from its own last copy (all zeros). A resting controller therefore never
-    /// "changes" and games would see stuck, off-centre sticks until something moved. For the first few seconds
+    /// "changes" and games would see stuck, off-center sticks until something moved. For the first few seconds
     /// we precede the real report with a 1-unit different one so the real state always goes through.
     /// </summary>
     /// <returns>True if the report was handed to the driver, false if nothing had changed.</returns>

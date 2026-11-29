@@ -12,7 +12,7 @@ namespace Scp4Windows.UI.Modern;
 
 /// <summary>
 /// The modern window's optional moving background: PS3-style see-through sheets, a PSP-style soft wave, ribbons
-/// of fine lines, a glossy silk wave, aurora curtains or drifting lights over a gradient in one colour. Everything
+/// of fine lines, a glossy silk wave, aurora curtains or drifting lights over a gradient in one color. Everything
 /// is built from a few sine waves. It moves while its window is visible, and holds still whenever nobody can see it
 /// (see <see cref="SetWindowActive"/>).
 /// </summary>
@@ -22,9 +22,9 @@ public sealed class AnimatedBackground : FrameworkElement
     private const double StillMoment = 37; // seconds into the animation shown when it is switched off
 
     /// <summary>
-    /// One shape of a ribbon of lines: its centre line and how far apart its lines are, as sums of sine waves.
+    /// One shape of a ribbon of lines: its center line and how far apart its lines are, as sums of sine waves.
     /// SpreadBase 0 lets the spread go negative, so the band twists over and its lines cross; above 0 the band
-    /// only narrows and widens. LineStep is how far out of step neighbouring lines wobble.
+    /// only narrows and widens. LineStep is how far out of step neighboring lines wobble.
     /// </summary>
     private readonly record struct Wave(
         double Y, double A1, double F1, double S1, double A2, double F2, double S2,
@@ -61,7 +61,7 @@ public sealed class AnimatedBackground : FrameworkElement
         Lines: 16);
 
     /// <summary>
-    /// One shape of a see-through sheet (PS3 waves), seen from slightly above: its centre line, how tall it looks
+    /// One shape of a see-through sheet (PS3 waves), seen from slightly above: its center line, how tall it looks
     /// (Spread; negative where it has turned over) and how much it bulges across its width (Fold). Where the bulge
     /// is steeper than the sheet's tilt, the sheet folds over and you see it edge-on, as a bright crease.
     /// </summary>
@@ -96,7 +96,7 @@ public sealed class AnimatedBackground : FrameworkElement
     private const int SheetSegments = 40;    // strips across a sheet's width
     private const double SheetFace = 0.085;  // opacity of a sheet seen face-on
 
-    // Across a sheet's width (k from -0.5 to 0.5): its bulge, centred so the sheet's middle stays on the centre
+    // Across a sheet's width (k from -0.5 to 0.5): its bulge, centered so the sheet's middle stays on the center
     // line, and how much of it there is: less near its edges, so it has no hard outline.
     private static readonly double[] SheetAcross = Enumerable.Range(0, SheetSegments + 1)
         .Select(i => i / (double)SheetSegments - 0.5).ToArray();
@@ -158,7 +158,7 @@ public sealed class AnimatedBackground : FrameworkElement
     // Built by Configure.
     private Brush _sky = Brushes.Black;
     private ImageSource? _glow;     // soft white dot, drawn as a picture: far cheaper than a gradient-filled circle
-    private ImageSource? _tintGlow; // the same in a light tint of the colour
+    private ImageSource? _tintGlow; // the same in a light tint of the color
     private Brush _sheet = Brushes.Transparent;
     private Brush _silkFill = Brushes.Transparent;
     private Brush _sheen = Brushes.Transparent;
@@ -208,7 +208,7 @@ public sealed class AnimatedBackground : FrameworkElement
     }
 
     /// <summary>
-    /// The style, its colour and whether it moves. <paramref name="dark"/> picks deep or pastel shades;
+    /// The style, its color and whether it moves. <paramref name="dark"/> picks deep or pastel shades;
     /// <paramref name="moveWhenInactive"/> keeps it moving while another window is active.
     /// </summary>
     public void Configure(BackgroundStyle style, Color color, bool dark, bool animate, bool moveWhenInactive)
@@ -317,7 +317,7 @@ public sealed class AnimatedBackground : FrameworkElement
         if (p >= 1) _warmupStart = double.NaN;
     }
 
-    // ---------------------------------------------------------------- colours
+    // ---------------------------------------------------------------- colors
 
     private void BuildBrushes()
     {
@@ -460,12 +460,12 @@ public sealed class AnimatedBackground : FrameworkElement
         {
             var l = _lights[i];
             double u = Frac(l.U + l.Speed * 0.35 * t);
-            double y = RibbonCentre(FrontRibbon, u, t) + (l.V - 0.5) * 0.30 + 0.015 * Math.Sin(l.Sway * t + l.Phase);
+            double y = RibbonCenter(FrontRibbon, u, t) + (l.V - 0.5) * 0.30 + 0.015 * Math.Sin(l.Sway * t + l.Phase);
             Glow(dc, _glow, u * w, y * h, 1.5 + l.Size * 4, sparkle * Twinkle(l, t));
         }
     }
 
-    private static double Centre(in Wave w, double u, double t) =>
+    private static double Center(in Wave w, double u, double t) =>
         w.Y + w.A1 * Math.Sin(Tau * w.F1 * u + w.S1 * t + w.Phase) + w.A2 * Math.Sin(Tau * w.F2 * u - w.S2 * t + w.Phase * 1.7);
 
     private static double Spread(in Wave w, double u, double t) =>
@@ -474,10 +474,10 @@ public sealed class AnimatedBackground : FrameworkElement
     // The ribbon's shape at this moment: the warm-up and settled shapes mixed by how far it has settled.
     // Mixing positions (not speeds) keeps the change smooth, with no sudden jumps or bursts of speed.
 
-    private double RibbonCentre(in Ribbon r, double u, double t)
+    private double RibbonCenter(in Ribbon r, double u, double t)
     {
-        double settled = Centre(r.Settled, u, t);
-        return _harmony >= 1 ? settled : settled * _harmony + Centre(r.Warmup, u, t * WarmupSpeed) * (1 - _harmony);
+        double settled = Center(r.Settled, u, t);
+        return _harmony >= 1 ? settled : settled * _harmony + Center(r.Warmup, u, t * WarmupSpeed) * (1 - _harmony);
     }
 
     private double RibbonSpread(in Ribbon r, double u, double t)
@@ -493,7 +493,7 @@ public sealed class AnimatedBackground : FrameworkElement
         for (int j = 0; j < n; j++)
         {
             double u = j / (double)(n - 1);
-            _a[j] = RibbonCentre(r, u, t) * h;
+            _a[j] = RibbonCenter(r, u, t) * h;
             _b[j] = RibbonSpread(r, u, t) * h;
         }
 
@@ -576,7 +576,7 @@ public sealed class AnimatedBackground : FrameworkElement
         for (int x = 0; x < pw; x++)
         {
             double u = (x + 0.5) / pw;
-            _columnBase[x] = RibbonCentre(r, u, t) * hPx;
+            _columnBase[x] = RibbonCenter(r, u, t) * hPx;
             _columnSpread[x] = RibbonSpread(r, u, t) * hPx;
             double a = Tau * 2.3 * u + 0.45 * t + r.Settled.Phase;
             _columnSin[x] = Math.Sin(a);
@@ -589,7 +589,7 @@ public sealed class AnimatedBackground : FrameworkElement
             }
         }
 
-        // Each line wobbles a little, LineStep out of step with its neighbour (a lot while warming up, barely once
+        // Each line wobbles a little, LineStep out of step with its neighbor (a lot while warming up, barely once
         // settled): sin(a + step*i) = sin(a)*cos(step*i) + cos(a)*sin(step*i).
         double settledWobble = hPx * r.Settled.Wobble * _harmony;
         double warmupWobble = warming ? hPx * r.Warmup.Wobble * (1 - _harmony) : 0;
@@ -615,9 +615,9 @@ public sealed class AnimatedBackground : FrameworkElement
                                   ref int top, ref int bottom)
     {
         // Pixel row r covers r..r+1, so a line at y = 10.0 lights rows 9 and 10 equally.
-        double centre = y - 0.5;
-        int row = (int)Math.Floor(centre);
-        double f = centre - row;
+        double center = y - 0.5;
+        int row = (int)Math.Floor(center);
+        double f = center - row;
         Blend(pixels, stride, ph, x, row, (int)(alpha * (1 - f)), ref top, ref bottom);
         Blend(pixels, stride, ph, x, row + 1, (int)(alpha * f), ref top, ref bottom);
 
@@ -728,7 +728,7 @@ public sealed class AnimatedBackground : FrameworkElement
         return bitmap;
     }
 
-    private static double SheetCentre(in SheetShape s, double u, double t) =>
+    private static double SheetCenter(in SheetShape s, double u, double t) =>
         s.Y + s.A1 * Math.Sin(Tau * s.F1 * u + s.S1 * t + s.Phase) + s.A2 * Math.Sin(Tau * s.F2 * u - s.S2 * t + s.Phase * 1.7);
 
     private static double SheetSpread(in SheetShape s, double u, double t) =>
@@ -738,26 +738,26 @@ public sealed class AnimatedBackground : FrameworkElement
         s.Fold * Math.Sin(Tau * s.FoldF * u + s.FoldS * t + s.Phase * 1.3);
 
     /// <summary>The sheet's shape in this pixel column at this moment, warm-up and settled shapes mixed.</summary>
-    private (double Centre, double Spread, double Fold) SheetAt(in Sheet s, double u, double t)
+    private (double Center, double Spread, double Fold) SheetAt(in Sheet s, double u, double t)
     {
         var a = s.Settled;
-        double centre = SheetCentre(a, u, t), spread = SheetSpread(a, u, t), fold = SheetFold(a, u, t);
+        double center = SheetCenter(a, u, t), spread = SheetSpread(a, u, t), fold = SheetFold(a, u, t);
         if (_harmony < 1)
         {
             var b = s.Warmup;
             double wt = t * WarmupSpeed, m = _harmony;
-            centre = centre * m + SheetCentre(b, u, wt) * (1 - m);
+            center = center * m + SheetCenter(b, u, wt) * (1 - m);
             spread = spread * m + SheetSpread(b, u, wt) * (1 - m);
             fold = fold * m + SheetFold(b, u, wt) * (1 - m);
         }
-        return (centre, spread, fold);
+        return (center, spread, fold);
     }
 
     /// <summary>Height (as a fraction of the window) of the point <paramref name="k"/> across the sheet (-0.5 to 0.5).</summary>
     private double SheetY(in Sheet s, double u, double t, double k)
     {
-        var (centre, spread, fold) = SheetAt(s, u, t);
-        return centre + spread * k + fold * (Math.Cos(Math.PI * k) - 2 / Math.PI);
+        var (center, spread, fold) = SheetAt(s, u, t);
+        return center + spread * k + fold * (Math.Cos(Math.PI * k) - 2 / Math.PI);
     }
 
     /// <summary>
@@ -767,13 +767,13 @@ public sealed class AnimatedBackground : FrameworkElement
     /// </summary>
     private void AddSheet(Span<float> column, int ph, in Sheet s, double u, double t, double ink, ref int lo, ref int hi)
     {
-        var (centre, spread, fold) = SheetAt(s, u, t);
+        var (center, spread, fold) = SheetAt(s, u, t);
         // Seen face-on at its usual height, the strips together give the sheet SheetFace opacity.
         double perStrip = SheetFace * s.Strength * ink * s.Settled.Spread * ph / SheetSegments;
-        double previous = (centre + spread * SheetAcross[0] + fold * SheetBulge[0]) * ph;
+        double previous = (center + spread * SheetAcross[0] + fold * SheetBulge[0]) * ph;
         for (int i = 1; i <= SheetSegments; i++)
         {
-            double y = (centre + spread * SheetAcross[i] + fold * SheetBulge[i]) * ph;
+            double y = (center + spread * SheetAcross[i] + fold * SheetBulge[i]) * ph;
             SpreadOver(column, ph, previous, y, perStrip * SheetWeight[i - 1], ref lo, ref hi);
             previous = y;
         }

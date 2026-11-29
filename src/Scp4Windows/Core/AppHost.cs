@@ -6,7 +6,7 @@ namespace Scp4Windows.Core;
 /// <summary>
 /// Everything the app does apart from drawing a window: settings, controller sessions, HidHide, the startup
 /// task and conflict checks. The modern and the classic window are both thin views over this, so switching
-/// between them can't change behaviour.
+/// between them can't change behavior.
 /// </summary>
 public sealed class AppHost : IDisposable
 {
@@ -178,7 +178,7 @@ public sealed class AppHost : IDisposable
 
     /// <summary>
     /// Starts a new copy of Scp4Windows that takes over once this one has exited (it waits for the single-instance
-    /// lock). Returns false if it could not be started, e.g. the UAC prompt was cancelled.
+    /// lock). Returns false if it could not be started, e.g. the UAC prompt was canceled.
     /// </summary>
     public static bool StartReplacement(bool asAdministrator)
     {

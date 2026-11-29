@@ -4,7 +4,7 @@ namespace Scp4Windows.Tests;
 
 public class PresetTests
 {
-    private static AppSettings Customised() => new()
+    private static AppSettings Customized() => new()
     {
         Theme = ThemePreference.Dark,
         Background = BackgroundStyle.Waves,
@@ -23,7 +23,7 @@ public class PresetTests
     [Fact]
     public void CaptureThenApplyRestoresEverything()
     {
-        var preset = CustomizationPreset.Capture("Night", Customised());
+        var preset = CustomizationPreset.Capture("Night", Customized());
         var target = new AppSettings();
         Assert.False(preset.Matches(target));
 
@@ -42,7 +42,7 @@ public class PresetTests
     public void PresetLeavesWindowsSettingsAlone()
     {
         var target = new AppSettings { HideControllers = false, StartMinimized = true, WindowStyle = UiStyle.Classic };
-        CustomizationPreset.Capture("Night", Customised()).ApplyTo(target);
+        CustomizationPreset.Capture("Night", Customized()).ApplyTo(target);
 
         Assert.False(target.HideControllers);
         Assert.True(target.StartMinimized);
@@ -50,9 +50,9 @@ public class PresetTests
     }
 
     [Fact]
-    public void PresetKeepsItsOwnCopyOfThePlayerColours()
+    public void PresetKeepsItsOwnCopyOfThePlayerColors()
     {
-        var source = Customised();
+        var source = Customized();
         var preset = CustomizationPreset.Capture("Night", source);
         source.PlayerColors[0] = "#FFFFFF";
 
@@ -67,7 +67,7 @@ public class PresetTests
     [Fact]
     public void AnyChangeMeansNotInUse()
     {
-        var settings = Customised();
+        var settings = Customized();
         var preset = CustomizationPreset.Capture("Night", settings);
         settings.RumbleStrength = 71;
         Assert.False(preset.Matches(settings));
@@ -78,7 +78,7 @@ public class PresetTests
     }
 
     [Fact]
-    public void BackgroundColourDoesNotMatterWithoutABackground()
+    public void BackgroundColorDoesNotMatterWithoutABackground()
     {
         var settings = new AppSettings { Background = BackgroundStyle.None };
         var preset = CustomizationPreset.Capture("Plain", settings);
@@ -101,7 +101,7 @@ public class PresetTests
     [Fact]
     public void SettingsWithPresetsSurviveSavingAndLoading()
     {
-        var settings = Customised();
+        var settings = Customized();
         settings.Presets.Add(CustomizationPreset.Capture("Night", settings));
         settings.Presets.Add(CustomizationPreset.Capture("Day", new AppSettings()));
 
@@ -192,7 +192,7 @@ public class PresetTests
     [Fact]
     public void SummaryDescribesThePreset()
     {
-        string summary = CustomizationPreset.Capture("Night", Customised()).Summary();
+        string summary = CustomizationPreset.Capture("Night", Customized()).Summary();
         Assert.Equal("Dark, Line waves (#123456, still), deadzones 12/5/3%, rumble 70%, lightbar 20%", summary);
     }
 
@@ -222,10 +222,10 @@ public class PresetTests
     }
 
     [Fact]
-    public void EveryMonthHasItsOwnColour()
+    public void EveryMonthHasItsOwnColor()
     {
-        var colours = Enumerable.Range(1, 12).Select(BackgroundPalette.ForMonth).ToList();
-        Assert.Equal(12, colours.Distinct().Count());
+        var colors = Enumerable.Range(1, 12).Select(BackgroundPalette.ForMonth).ToList();
+        Assert.Equal(12, colors.Distinct().Count());
         Assert.Equal(BackgroundPalette.ForMonth(1), BackgroundPalette.ForMonth(13));
 
         var settings = new AppSettings { BackgroundTint = BackgroundTint.Month };
