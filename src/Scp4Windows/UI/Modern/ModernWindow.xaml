@@ -378,8 +378,8 @@
                                         </Grid.ColumnDefinitions>
                                         <Border Width="52" Height="52" CornerRadius="10" Background="{Binding LightBrush}" Margin="0,0,18,0"
                                                 ToolTip="Lightbar colour for this player">
-                                            <TextBlock Text="&#xE7FC;" FontFamily="{StaticResource IconFont}" FontSize="26" Foreground="White"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <Path Data="{Binding Silhouette}" Fill="{Binding SilhouetteBrush}" Stretch="Uniform"
+                                                  Width="38" Height="30" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"
@@ -589,7 +589,7 @@
                                 <ComboBoxItem Content="None (plain)" Tag="None" />
                                 <ComboBoxItem Content="PS3 waves" Tag="Ps3Waves"
                                               ToolTip="See-through waves that fold over and catch the light, with sparkles, like the PS3 menu" />
-                                <ComboBoxItem Content="PSP waves" Tag="PspWaves" ToolTip="Soft layered waves with bright edges, like the PSP menu" />
+                                <ComboBoxItem Content="PSP waves" Tag="PspWaves" ToolTip="One soft wave rising and falling as it drifts across, like the PSP menu" />
                                 <ComboBoxItem Content="Line waves" Tag="Waves" ToolTip="Flowing ribbons of fine lines with sparkles" />
                                 <ComboBoxItem Content="Silk" Tag="Silk" ToolTip="One wide, glossy wave" />
                                 <ComboBoxItem Content="Aurora" Tag="Aurora" ToolTip="Glowing curtains of light (with stars in dark mode)" />

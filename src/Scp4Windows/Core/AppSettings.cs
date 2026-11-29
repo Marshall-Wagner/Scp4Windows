@@ -34,7 +34,7 @@ public enum BackgroundStyle
     Aurora,    // glowing curtains
     Particles, // drifting lights
     Ps3Waves,  // see-through sheets that fold over and catch the light, with sparkles, like the PS3 menu
-    PspWaves,  // soft layered bands with bright top edges, like the PSP menu
+    PspWaves,  // one soft wave with a bright top edge, rising and falling, like the PSP menu
 }
 
 public static class BackgroundStyles

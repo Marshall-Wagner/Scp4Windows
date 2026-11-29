@@ -11,7 +11,7 @@ using Scp4Windows.Core;
 namespace Scp4Windows.UI.Modern;
 
 /// <summary>
-/// The modern window's optional moving background: PS3-style see-through sheets, PSP-style layered bands, ribbons
+/// The modern window's optional moving background: PS3-style see-through sheets, a PSP-style soft wave, ribbons
 /// of fine lines, a glossy silk wave, aurora curtains or drifting lights over a gradient in one colour. Everything
 /// is built from a few sine waves. It moves while its window is visible, and holds still whenever nobody can see it
 /// (see <see cref="SetWindowActive"/>).
@@ -73,16 +73,25 @@ public sealed class AnimatedBackground : FrameworkElement
     /// <summary>A sheet with a warm-up and a settled shape (see <see cref="Ribbon"/>), and how strongly it shows.</summary>
     private readonly record struct Sheet(SheetShape Warmup, SheetShape Settled, double Strength);
 
-    // Like the line ribbons: in the warm-up the two sheets travel against each other and twist right over,
-    // once settled they flow left together and only now and then fold into a bright crease.
-    private static readonly Sheet FrontSheet = new(
-        Warmup: new(0.60, 0.075, 0.70, 0.16, 0.035, 1.55, 0.23, 0.20, 0.55, 0.22, 0.0, 0.050, 0.90, -0.30, 0.0),
-        Settled: new(0.60, 0.070, 0.55, 0.20, 0.025, 1.15, -0.28, 0.24, 0.45, 0.18, 0.45, 0.040, 0.70, 0.23, 0.0),
-        Strength: 1.0);
-    private static readonly Sheet BackSheet = new(
-        Warmup: new(0.55, 0.055, 0.95, -0.12, 0.030, 1.90, 0.17, 0.13, 0.75, 0.26, 0.0, 0.040, 1.10, 0.35, 2.1),
-        Settled: new(0.565, 0.060, 0.55, 0.20, 0.020, 1.15, -0.28, 0.16, 0.60, 0.16, 0.50, 0.030, 0.80, 0.20, 0.7),
-        Strength: 0.6);
+    // Like the PS3 starting up: in the warm-up the four sheets are disjointed, scattered up and down the window,
+    // each at its own pace and some running the other way, twisting right over. Then they come together: once
+    // settled they lie almost on top of each other, a little out of step like layers of one wave, all flowing
+    // left together and only now and then folding into a bright crease. The first one is the main, front sheet.
+    private static readonly Sheet[] Ps3Sheets =
+    [
+        new(Warmup: new(0.45, 0.080, 0.70, 0.50, 0.035, 1.55, 0.35, 0.20, 0.55, 0.30, 0.0, 0.050, 0.90, -0.40, 0.0),
+            Settled: new(0.60, 0.070, 0.55, 0.20, 0.025, 1.15, -0.28, 0.24, 0.45, 0.18, 0.45, 0.040, 0.70, 0.23, 0.0),
+            Strength: 1.0),
+        new(Warmup: new(0.72, 0.070, 1.10, -0.45, 0.030, 1.90, 0.25, 0.13, 0.75, 0.35, 0.0, 0.040, 1.10, 0.45, 2.1),
+            Settled: new(0.575, 0.065, 0.55, 0.20, 0.022, 1.15, -0.28, 0.16, 0.60, 0.16, 0.50, 0.030, 0.80, 0.20, 0.25),
+            Strength: 0.6),
+        new(Warmup: new(0.32, 0.060, 0.85, -0.35, 0.025, 2.20, -0.30, 0.10, 0.90, 0.25, 0.0, 0.035, 1.30, 0.35, 4.0),
+            Settled: new(0.625, 0.060, 0.55, 0.20, 0.020, 1.15, -0.28, 0.11, 0.70, 0.20, 0.50, 0.025, 0.90, 0.22, 0.5),
+            Strength: 0.45),
+        new(Warmup: new(0.82, 0.050, 1.40, 0.40, 0.020, 2.60, 0.40, 0.08, 1.10, 0.40, 0.0, 0.030, 1.50, -0.30, 5.3),
+            Settled: new(0.555, 0.055, 0.55, 0.20, 0.018, 1.15, -0.28, 0.08, 0.80, 0.15, 0.55, 0.020, 1.00, 0.18, 0.75),
+            Strength: 0.35),
+    ];
 
     private const int SheetSegments = 40;    // strips across a sheet's width
     private const double SheetFace = 0.085;  // opacity of a sheet seen face-on
@@ -95,16 +104,11 @@ public sealed class AnimatedBackground : FrameworkElement
     private static readonly double[] SheetWeight = Enumerable.Range(0, SheetSegments)
         .Select(i => 0.35 + 0.65 * Math.Sin(Math.PI * (i + 0.5) / SheetSegments)).ToArray();
 
-    // PSP waves: three soft bands, each brightest along its top edge and fading out towards the bottom.
-    // They drift left slowly, at slightly different speeds, so they slide over one another.
-    private static readonly Band[] PspBands =
-    [
-        new(0.50, 0.080, 0.55, 0.12, 0.025, 1.20, -0.15, 0.15, 0.040, 0.55, 0.10, 0.0),
-        new(0.55, 0.070, 0.65, 0.15, 0.020, 1.40, -0.12, 0.13, 0.035, 0.75, 0.12, 2.0),
-        new(0.60, 0.060, 0.80, 0.10, 0.018, 1.70, -0.18, 0.11, 0.030, 0.95, 0.09, 4.1),
-    ];
-    private const double PspBody = 0.055; // a band's opacity just under its top edge
-    private const double PspRim = 0.26;   // and the extra brightness right on the edge
+    // PSP waves: one soft wave, brightest along its top edge and fading out towards the bottom, drifting left so
+    // that every part of it rises and falls in turn. (The PS3 waves are the ones with several.)
+    private static readonly Band PspWave = new(0.55, 0.100, 0.55, 0.40, 0.020, 1.10, -0.20, 0.18, 0.030, 0.60, 0.15, 0.6);
+    private const double PspBody = 0.09; // the wave's opacity just under its top edge
+    private const double PspRim = 0.36;  // and the extra brightness right on the edge
 
     /// <summary>
     /// Opacity a sheet pixel ends up with, from how much sheet lies over it (in 1/256ths). Like light through
@@ -189,8 +193,18 @@ public sealed class AnimatedBackground : FrameworkElement
         IsHitTestVisible = false;
         ClipToBounds = true;
         _timer.Tick += (_, _) => OnFrame();
-        IsVisibleChanged += (_, _) => UpdateTimer();
+        IsVisibleChanged += (_, _) =>
+        {
+            // Like switching the console on: the waves warm up again each time the window opens, from the tray too.
+            if (IsVisible) StartWarmup();
+            UpdateTimer();
+        };
         SizeChanged += (_, _) => Redraw();
+    }
+
+    private void StartWarmup()
+    {
+        if (_style is BackgroundStyle.Waves or BackgroundStyle.Ps3Waves) _warmupStart = _time;
     }
 
     /// <summary>
@@ -199,9 +213,11 @@ public sealed class AnimatedBackground : FrameworkElement
     /// </summary>
     public void Configure(BackgroundStyle style, Color color, bool dark, bool animate, bool moveWhenInactive)
     {
-        // The line and PS3 waves warm up when they first appear: when Scp4Windows opens, or when you pick them.
-        if ((style is BackgroundStyle.Waves or BackgroundStyle.Ps3Waves) && style != _style) _warmupStart = _time;
+        // The line and PS3 waves warm up when they appear: when the window opens (see the constructor), or when
+        // you pick them.
+        bool picked = style != _style;
         _style = style;
+        if (picked) StartWarmup();
         _color = color;
         _dark = dark;
         _animate = animate;
@@ -638,7 +654,7 @@ public sealed class AnimatedBackground : FrameworkElement
         {
             var l = _lights[40 + i];
             double u = Frac(l.U + l.Speed * 0.3 * t);
-            double y = SheetY(FrontSheet, u, t, (l.V - 0.5) * 1.1) + 0.01 * Math.Sin(l.Sway * t + l.Phase);
+            double y = SheetY(Ps3Sheets[0], u, t, (l.V - 0.5) * 1.1) + 0.01 * Math.Sin(l.Sway * t + l.Phase);
             Glow(dc, _glow, u * w, y * h, 1.2 + l.Size * 2.6, sparkle * Twinkle(l, t));
         }
     }
@@ -680,12 +696,11 @@ public sealed class AnimatedBackground : FrameworkElement
                 int lo = int.MaxValue, hi = -1;
                 if (ps3)
                 {
-                    AddSheet(column, ph, BackSheet, u, t, ink, ref lo, ref hi);
-                    AddSheet(column, ph, FrontSheet, u, t, ink, ref lo, ref hi);
+                    foreach (var sheet in Ps3Sheets) AddSheet(column, ph, sheet, u, t, ink, ref lo, ref hi);
                 }
                 else
                 {
-                    foreach (var band in PspBands) AddPspBand(column, ph, band, u, t, ink, ref lo, ref hi);
+                    AddPspWave(column, ph, PspWave, u, t, ink, ref lo, ref hi);
                 }
 
                 // Write this column's pixels, and clear the ones the last frame lit that are now empty.
@@ -787,8 +802,8 @@ public sealed class AnimatedBackground : FrameworkElement
         if (last > hi) hi = last;
     }
 
-    /// <summary>Adds one PSP band: a thin bright top edge, then a soft body fading out towards its bottom.</summary>
-    private static void AddPspBand(Span<float> column, int ph, in Band b, double u, double t, double ink, ref int lo, ref int hi)
+    /// <summary>Adds the PSP wave: a thin bright top edge, then a soft body fading out towards its bottom.</summary>
+    private static void AddPspWave(Span<float> column, int ph, in Band b, double u, double t, double ink, ref int lo, ref int hi)
     {
         double top = (b.Y + b.A1 * Math.Sin(Tau * b.F1 * u + b.S1 * t + b.Phase)
                           + b.A2 * Math.Sin(Tau * b.F2 * u - b.S2 * t + b.Phase * 1.3)) * ph;

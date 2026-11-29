@@ -89,6 +89,34 @@ public sealed class LiveInputView : FrameworkElement
     private static readonly Rect ShareRect = new(163, 80, 10, 26);
     private static readonly Point PsCentreModern = new(280, 200);
 
+    private static readonly Geometry ClassicSilhouette = CreateSilhouette(ClassicLayout, touchpad: false);
+    private static readonly Geometry ModernSilhouette = CreateSilhouette(ModernLayout, touchpad: true);
+
+    /// <summary>
+    /// The controller's outline with its sticks, D-pad, face buttons (and touchpad) cut out: a small one-colour
+    /// picture of the controller, as on its card in the controller list.
+    /// </summary>
+    internal static Geometry Silhouette(ControllerKind kind) =>
+        kind == ControllerKind.DualShock3 ? ClassicSilhouette : ModernSilhouette;
+
+    private static Geometry CreateSilhouette(Layout l, bool touchpad)
+    {
+        var holes = new GeometryGroup { FillRule = FillRule.Nonzero };
+        foreach (double x in new[] { l.StickX, DesignWidth - l.StickX })
+            holes.Children.Add(new EllipseGeometry(new Point(x, l.StickY), l.WellRadius * 0.8, l.WellRadius * 0.8));
+        double arm = l.ArmOuter, half = l.ArmHalf;
+        holes.Children.Add(new RectangleGeometry(new Rect(l.DpadX - arm, l.ClusterY - half, arm * 2, half * 2)));
+        holes.Children.Add(new RectangleGeometry(new Rect(l.DpadX - half, l.ClusterY - arm, half * 2, arm * 2)));
+        double faceX = DesignWidth - l.DpadX;
+        foreach (var (dx, dy) in new[] { (0.0, -1.0), (1.0, 0.0), (0.0, 1.0), (-1.0, 0.0) })
+            holes.Children.Add(new EllipseGeometry(new Point(faceX + dx * l.FaceOffset, l.ClusterY + dy * l.FaceOffset), l.FaceRadius, l.FaceRadius));
+        if (touchpad) holes.Children.Add(Touchpad);
+
+        var silhouette = new CombinedGeometry(GeometryCombineMode.Exclude, l.Body, holes).GetFlattenedPathGeometry();
+        silhouette.Freeze();
+        return silhouette;
+    }
+
     private static readonly Typeface LabelFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     // The pad's own colours, the same in light and dark mode: it's a picture of a black controller.

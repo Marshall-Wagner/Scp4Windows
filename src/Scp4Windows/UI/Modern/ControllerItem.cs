@@ -11,6 +11,14 @@ public sealed class ControllerItem : INotifyPropertyChanged
 {
     private static readonly string UsbGlyph = ((char)0xE88E).ToString();       // Segoe Fluent Icons "USB"
     private static readonly string BluetoothGlyph = ((char)0xE702).ToString(); // "Bluetooth"
+    private static readonly Brush DarkSilhouette = CreateDarkSilhouette();
+
+    private static Brush CreateDarkSilhouette()
+    {
+        var brush = new SolidColorBrush(Color.FromRgb(0x1C, 0x1C, 0x1C));
+        brush.Freeze();
+        return brush;
+    }
 
     private string _name = "";
     private string _details = "";
@@ -20,6 +28,8 @@ public sealed class ControllerItem : INotifyPropertyChanged
     private bool _hasBattery;
     private bool _isBluetooth;
     private Brush _lightBrush = Brushes.Transparent;
+    private Brush _silhouetteBrush = Brushes.White;
+    private Geometry? _silhouette;
     private System.Drawing.Color _lightColor;
 
     public ControllerItem(ControllerSession session)
@@ -40,6 +50,12 @@ public sealed class ControllerItem : INotifyPropertyChanged
     /// <summary>The player's lightbar colour (at full brightness).</summary>
     public Brush LightBrush { get => _lightBrush; private set => Set(ref _lightBrush, value); }
 
+    /// <summary>A small picture of this kind of controller, shown on the lightbar colour.</summary>
+    public Geometry? Silhouette { get => _silhouette; private set => Set(ref _silhouette, value); }
+
+    /// <summary>White, or dark on a light lightbar colour so the picture stays visible.</summary>
+    public Brush SilhouetteBrush { get => _silhouetteBrush; private set => Set(ref _silhouetteBrush, value); }
+
     public void Refresh(AppSettings settings)
     {
         var device = Session.Device;
@@ -47,6 +63,7 @@ public sealed class ControllerItem : INotifyPropertyChanged
         IsBluetooth = device.Connection == ConnectionType.Bluetooth;
 
         Name = device.DisplayName;
+        Silhouette = LiveInputView.Silhouette(device.Kind);
         ConnectionGlyph = IsBluetooth ? BluetoothGlyph : UsbGlyph;
         Details = $"{(IsBluetooth ? "Bluetooth" : "USB")}, player {player}, " +
                   (Session.HasVirtual ? "Xbox 360 controller" : "Waiting for the Xbox 360 driver");
@@ -66,6 +83,8 @@ public sealed class ControllerItem : INotifyPropertyChanged
             var brush = new SolidColorBrush(Color.FromRgb(color.R, color.G, color.B));
             brush.Freeze();
             LightBrush = brush;
+            double luminance = (0.299 * color.R + 0.587 * color.G + 0.114 * color.B) / 255;
+            SilhouetteBrush = luminance > 0.6 ? DarkSilhouette : Brushes.White;
         }
     }
 

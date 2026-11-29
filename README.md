@@ -105,18 +105,19 @@ window has the same presets in its bottom bar.
 
 Settings > Appearance > Background:
 
-- PS3 waves: two see-through sheets that fold over and catch the light where you see them edge-on, with tiny
+- PS3 waves: four see-through sheets that fold over and catch the light where you see them edge-on, with tiny
   sparkles riding on them.
-- PSP waves: three soft layered bands with bright top edges, sliding slowly over one another.
+- PSP waves: one soft wave with a bright top edge, rising and falling as it drifts across.
 - Line waves: ribbons of fine lines with sparkles.
 - Silk: one wide glossy wave.
 - Aurora: glowing curtains, with stars in dark mode.
 - Particles: drifting lights.
 
-The PS3 and line waves warm up when they first appear: for a few seconds they run against each other, then they
-settle into one calm flow. The colour can change every month (like the consoles' menus), follow player 1's
-lightbar or the Windows accent colour, or be any colour you pick. Dark mode uses deep shades and light mode
-pastel ones.
+The PS3 and line waves warm up each time the window opens, like a PS3 starting: for a few seconds the waves are
+disjointed, scattered and running every which way, then they come together into one calm flow.
+
+The colour can change every month (like the consoles' menus), follow player 1's lightbar or the Windows accent
+colour, or be any colour you pick. Dark mode uses deep shades and light mode pastel ones.
 
 Background motion can be "Always moving" (also while you use other apps), "Only while Scp4Windows is active", or
 "Off" (a still picture). Until you choose, it follows the Animation effects switch in Windows (Settings >
