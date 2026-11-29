@@ -105,8 +105,6 @@ public partial class ModernWindow : Window
             Show();
     }
 
-    // ---------------------------------------------------------------- setup
-
     private void ConfigureSliders()
     {
         foreach (var s in _sliders)
@@ -209,8 +207,6 @@ public partial class ModernWindow : Window
         // Without this the menu would stay open when clicking elsewhere.
         if (PresentationSource.FromVisual(menu) is HwndSource source) WindowMessages.SetForegroundWindow(source.Handle);
     }
-
-    // ---------------------------------------------------------------- refresh loop
 
     private void OnTick()
     {
@@ -425,8 +421,6 @@ public partial class ModernWindow : Window
         LogBox.ScrollToEnd();
     }
 
-    // ---------------------------------------------------------------- navigation
-
     private void OnNavChecked(object sender, RoutedEventArgs e)
     {
         if (ControllersPage is null) return; // still loading
@@ -439,8 +433,6 @@ public partial class ModernWindow : Window
             RefreshLog();
         }
     }
-
-    // ---------------------------------------------------------------- controllers page
 
     private void OnControllerSelected(object sender, SelectionChangedEventArgs e)
     {
@@ -462,8 +454,6 @@ public partial class ModernWindow : Window
     {
         if (AppHost.StartReplacement(asAdministrator: true)) ExitApp();
     }
-
-    // ---------------------------------------------------------------- settings page
 
     private void OnSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
@@ -832,8 +822,6 @@ public partial class ModernWindow : Window
         return brush;
     }
 
-    // ---------------------------------------------------------------- log page
-
     private void OnCopyLog(object sender, RoutedEventArgs e)
     {
         try
@@ -851,8 +839,6 @@ public partial class ModernWindow : Window
         Directory.CreateDirectory(AppSettings.Directory);
         Process.Start(new ProcessStartInfo("explorer.exe", $"\"{AppSettings.Directory}\"") { UseShellExecute = true });
     }
-
-    // ---------------------------------------------------------------- window, tray, messages
 
     protected override void OnSourceInitialized(EventArgs e)
     {

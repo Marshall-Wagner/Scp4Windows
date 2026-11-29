@@ -109,8 +109,6 @@ public sealed class MainForm : Form
         _ = _host.RefreshAutostartAsync();
     }
 
-    // ---------------------------------------------------------------- layout
-
     private static Label StatusLabel() => new() { AutoSize = true, Margin = new Padding(0, 2, 0, 2) };
 
     private static NumericUpDown Percent(int max) => new() { Minimum = 0, Maximum = max, Width = 70 };
@@ -271,8 +269,6 @@ public sealed class MainForm : Form
         _tray.DoubleClick += (_, _) => ShowFromTray();
     }
 
-    // ---------------------------------------------------------------- settings
-
     private void LoadSettingsIntoUi()
     {
         _loadingUi = true;
@@ -398,8 +394,6 @@ public sealed class MainForm : Form
         };
     }
 
-    // ---------------------------------------------------------------- presets
-
     private void FillPresets(string select)
     {
         _preset.BeginUpdate();
@@ -458,8 +452,6 @@ public sealed class MainForm : Form
         _startWithWindows.Enabled = !_host.AutostartBusy;
         _autostartLabel.Text = "Start with Windows: " + _host.AutostartStatus;
     }
-
-    // ---------------------------------------------------------------- live refresh
 
     /// <summary>Swaps the tray icon when the taskbar switches between light and dark.</summary>
     private void UpdateTrayIcon()
@@ -590,8 +582,6 @@ public sealed class MainForm : Form
         _log.SelectionStart = _log.TextLength;
         _log.ScrollToCaret();
     }
-
-    // ---------------------------------------------------------------- window / tray
 
     protected override void SetVisibleCore(bool value)
     {

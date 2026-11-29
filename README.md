@@ -9,6 +9,17 @@ while Scp4Windows runs, so they don't see every controller twice.
 
 ![The Controllers page: a connected DualShock 4, a live drawing of the controller showing what you press, and timing tiles underneath](docs/controllers.png)
 
+## Why Scp4Windows exists
+
+On Windows 11 25H2 and 26H2, DS4Windows and the old PS3 tool ScpToolkit often didn't start when Windows started,
+so the controller didn't work in games until the tool was opened by hand. Voicemeeter Banana had the same
+problem. Scp4Windows was written to fix that: it starts reliably when you sign in, without a UAC prompt, waits
+for the controller drivers and Bluetooth to be ready instead of giving up, and keeps running in the tray. See
+[Start with Windows](#start-with-windows-and-why-its-done-this-way) for how it does that.
+
+It also brings PS3, PS4 and PS5 controllers together in one current tool, since ScpToolkit has been abandoned
+since 2016.
+
 The name nods to nefarius' ScpToolkit, the classic tool for PS3 controllers on Windows, but this is a separate
 project: it doesn't contain or install the old SCP drivers, and it isn't affiliated with nefarius or Sony. It
 builds on nefarius' current drivers (ViGEmBus, HidHide, DsHidMini) instead.
@@ -146,8 +157,8 @@ Your controllers pause for about a second while Scp4Windows restarts.
 
 ## Start with Windows (and why it's done this way)
 
-Controller tools (DS4Windows, ScpToolkit) and apps like Voicemeeter often fail to start automatically on recent
-Windows 11 builds. The usual causes:
+This is the problem Scp4Windows was made for. Controller tools (DS4Windows, ScpToolkit) and apps like
+Voicemeeter often fail to start automatically on recent Windows 11 builds (25H2 and 26H2). The usual causes:
 
 1. The app asks for admin rights. Windows silently skips such apps in the Run key and the Startup folder,
    because it won't show a UAC prompt during sign-in.

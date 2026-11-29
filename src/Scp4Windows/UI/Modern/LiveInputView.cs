@@ -317,8 +317,6 @@ public sealed class LiveInputView : FrameworkElement
         dc.Pop();
     }
 
-    // ---------------------------------------------------------------- parts
-
     /// <summary>An analog trigger: fills up as it's pulled and shows how far.</summary>
     private void Trigger(DrawingContext dc, Rect r, string label, byte value)
     {
@@ -457,8 +455,6 @@ public sealed class LiveInputView : FrameworkElement
         if (!clicked) dc.DrawEllipse(CapDish, null, cap, capRadius * 0.64, capRadius * 0.64); // the dished top
         Label(dc, label, cap, capRadius * 0.4, clicked ? _onAccent : Marking);
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private static Geometry Polygon(params Point[] points)
     {

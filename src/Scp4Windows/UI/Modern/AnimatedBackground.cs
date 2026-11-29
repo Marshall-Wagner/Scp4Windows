@@ -33,7 +33,7 @@ public sealed class AnimatedBackground : FrameworkElement
     /// <summary>
     /// A ribbon with two shapes. It starts in the warm-up shape, where the ribbons run against each other and the
     /// lines twist through one another, then after a few seconds settles into a calm shape where everything flows
-    /// the same way, like an orchestra warming up and then playing together.
+    /// the same way.
     /// </summary>
     private readonly record struct Ribbon(Wave Warmup, Wave Settled, int Lines);
 
@@ -73,10 +73,10 @@ public sealed class AnimatedBackground : FrameworkElement
     /// <summary>A sheet with a warm-up and a settled shape (see <see cref="Ribbon"/>), and how strongly it shows.</summary>
     private readonly record struct Sheet(SheetShape Warmup, SheetShape Settled, double Strength);
 
-    // Like the PS3 starting up: in the warm-up the four sheets are disjointed, scattered up and down the window,
-    // each at its own pace and some running the other way, twisting right over. Then they come together: once
-    // settled they lie almost on top of each other, a little out of step like layers of one wave, all flowing
-    // left together and only now and then folding into a bright crease. The first one is the main, front sheet.
+    // In the warm-up the four sheets are scattered up and down the window, each moving at its own speed and some
+    // in the other direction, twisting over. Once settled they lie almost on top of each other, slightly out of
+    // phase, all moving left together and only occasionally folding into a bright crease. The first one is the
+    // main, front sheet.
     private static readonly Sheet[] Ps3Sheets =
     [
         new(Warmup: new(0.45, 0.080, 0.70, 0.50, 0.035, 1.55, 0.35, 0.20, 0.55, 0.30, 0.0, 0.050, 0.90, -0.40, 0.0),
@@ -111,8 +111,8 @@ public sealed class AnimatedBackground : FrameworkElement
     private const double PspRim = 0.36;  // and the extra brightness right on the edge
 
     /// <summary>
-    /// Opacity a sheet pixel ends up with, from how much sheet lies over it (in 1/256ths). Like light through
-    /// layers of thin fabric, more layers block more, but never quite everything.
+    /// Opacity a sheet pixel ends up with, from how much sheet lies over it (in 1/256ths): 0.92 * (1 - e^(-x/0.92)),
+    /// so overlapping layers add up but never reach full white.
     /// </summary>
     private static readonly byte[] SheetTone = Enumerable.Range(0, 1024)
         .Select(i => (byte)Math.Round(255 * 0.92 * (1 - Math.Exp(-i / 256.0 / 0.92)))).ToArray();
@@ -195,7 +195,7 @@ public sealed class AnimatedBackground : FrameworkElement
         _timer.Tick += (_, _) => OnFrame();
         IsVisibleChanged += (_, _) =>
         {
-            // Like switching the console on: the waves warm up again each time the window opens, from the tray too.
+            // The waves warm up again each time the window opens, including from the tray.
             if (IsVisible) StartWarmup();
             UpdateTimer();
         };
@@ -241,8 +241,6 @@ public sealed class AnimatedBackground : FrameworkElement
     }
 
     protected override void OnRender(DrawingContext dc) => dc.DrawDrawing(_drawing);
-
-    // ---------------------------------------------------------------- clock
 
     private bool ShouldRun => _animate && (_windowActive || _moveWhenInactive) && _style != BackgroundStyle.None && IsVisible;
 
@@ -317,8 +315,6 @@ public sealed class AnimatedBackground : FrameworkElement
         if (p >= 1) _warmupStart = double.NaN;
     }
 
-    // ---------------------------------------------------------------- colors
-
     private void BuildBrushes()
     {
         var (h, s, _) = ToHsv(_color);
@@ -387,8 +383,6 @@ public sealed class AnimatedBackground : FrameworkElement
         bitmap.Freeze();
         return bitmap;
     }
-
-    // ---------------------------------------------------------------- drawing
 
     private void Redraw()
     {
@@ -509,8 +503,6 @@ public sealed class AnimatedBackground : FrameworkElement
         sheet.Freeze();
         dc.DrawGeometry(_sheet, null, sheet);
     }
-
-    // ---------------------------------------------------------------- wave lines, plotted by hand
 
     /// <summary>
     /// Plots both ribbons' lines into a bitmap at screen resolution. Drawn as WPF lines, these ~30 long, thin,
@@ -642,8 +634,6 @@ public sealed class AnimatedBackground : FrameworkElement
         if (y > bottom) bottom = y;
     }
 
-    // ---------------------------------------------------------------- PS3 and PSP waves: see-through sheets
-
     private void DrawPs3Waves(DrawingContext dc, double w, double h, double t)
     {
         dc.DrawImage(PlotSheets(w, h, t), new Rect(0, 0, w, h));
@@ -763,7 +753,7 @@ public sealed class AnimatedBackground : FrameworkElement
     /// <summary>
     /// Adds one sheet to the column. The sheet is cut into strips across its width; each strip spreads the same
     /// amount of sheet over the pixels it covers. Where the sheet is seen edge-on its strips crowd into a few
-    /// pixels, which makes them brighter, just like a real see-through sheet catching the light at its folds.
+    /// pixels, which makes those pixels brighter.
     /// </summary>
     private void AddSheet(Span<float> column, int ph, in Sheet s, double u, double t, double ink, ref int lo, ref int hi)
     {
@@ -940,8 +930,6 @@ public sealed class AnimatedBackground : FrameworkElement
             Glow(dc, i % 3 == 0 ? _tintGlow : _glow, x, y, radius, alpha * (_dark ? 1 : 1.3));
         }
     }
-
-    // ---------------------------------------------------------------- helpers
 
     private static ArraySegment<Point> Rest(Point[] points) => new(points, 1, points.Length - 1);
 

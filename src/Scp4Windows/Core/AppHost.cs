@@ -36,8 +36,6 @@ public sealed class AppHost : IDisposable
 
     public void Start() => Manager.Start();
 
-    // ---------------------------------------------------------------- settings
-
     /// <summary>Call after changing <see cref="Settings"/>; lights are refreshed now, the file is saved shortly.</summary>
     public void SettingsChanged()
     {
@@ -54,8 +52,6 @@ public sealed class AppHost : IDisposable
         _settingsDirty = !Settings.Save();
         _nextSaveAttempt = _settingsDirty ? now + 30_000 : 0;
     }
-
-    // ---------------------------------------------------------------- presets
 
     /// <summary>
     /// Saves the current look and controller settings under <paramref name="name"/>, replacing a preset with the
@@ -107,8 +103,6 @@ public sealed class AppHost : IDisposable
             _ = SetAutostartAsync(true);
     }
 
-    // ---------------------------------------------------------------- start with Windows
-
     /// <summary>The startup task only runs with admin rights when hiding is on and HidHide demands admin.</summary>
     public bool WantElevatedAutostart => Settings.HideControllers && HidHide.NeedsAdmin;
 
@@ -150,8 +144,6 @@ public sealed class AppHost : IDisposable
         return ok ? null : error ?? "Unknown error.";
     }
 
-    // ---------------------------------------------------------------- status
-
     /// <summary>Looks for DS4Windows, ScpToolkit and similar. Returns true when the result changed.</summary>
     public bool CheckConflicts()
     {
@@ -173,8 +165,6 @@ public sealed class AppHost : IDisposable
             : "Scp4Windows 2.0\n" + string.Join("\n", sessions.Select(s => $"P{s.PlayerIndex + 1} {s.Device.DisplayName} {s.Device.Battery}"));
         return text.Length > 127 ? text[..127] : text;
     }
-
-    // ---------------------------------------------------------------- restart
 
     /// <summary>
     /// Starts a new copy of Scp4Windows that takes over once this one has exited (it waits for the single-instance
