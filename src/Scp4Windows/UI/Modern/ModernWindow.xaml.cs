@@ -44,7 +44,8 @@ public partial class ModernWindow : Window
     private readonly DispatcherTimer _timer = new(DispatcherPriority.Render);
     private readonly Forms.NotifyIcon _tray = new();
     private readonly System.Drawing.Icon _icon = AppIcon.Create(48); // title bar, taskbar and the sidebar logo
-    private readonly System.Drawing.Icon _trayIcon = AppIcon.Create(AppIcon.TraySize); // drawn at the tray's own size, so it stays sharp
+    private System.Drawing.Icon _trayIcon; // drawn at the tray's own size, dark or white to suit the taskbar
+    private bool _trayLight;
     private readonly Button[] _swatches;
     private readonly Slider[] _sliders;
 
@@ -64,6 +65,8 @@ public partial class ModernWindow : Window
     {
         _host = host;
         _settings = host.Settings;
+        _trayLight = AppIcon.TaskbarIsLight;
+        _trayIcon = AppIcon.CreateTray(_trayLight);
         InitializeComponent();
 
         var icon = Imaging.CreateBitmapSourceFromHIcon(_icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
@@ -179,13 +182,26 @@ public partial class ModernWindow : Window
         };
     }
 
+    /// <summary>Swaps the tray icon when the taskbar switches between light and dark.</summary>
+    private void UpdateTrayIcon()
+    {
+        bool light = AppIcon.TaskbarIsLight;
+        if (light == _trayLight) return;
+        _trayLight = light;
+        var old = _trayIcon;
+        _trayIcon = AppIcon.CreateTray(light);
+        _tray.Icon = _trayIcon;
+        old.Dispose();
+    }
+
     private void ShowTrayMenu()
     {
         var show = new MenuItem { Header = "Show Scp4Windows" };
         show.Click += (_, _) => ShowFromTray();
         var exit = new MenuItem { Header = "Exit Scp4Windows" };
         exit.Click += (_, _) => ExitApp();
-        var menu = new ContextMenu { Placement = PlacementMode.MousePoint };
+        // Made here rather than in the window, so it needs the window's font set by hand.
+        var menu = new ContextMenu { Placement = PlacementMode.MousePoint, FontFamily = (FontFamily)FindResource("UiFont") };
         menu.Items.Add(show);
         menu.Items.Add(new Separator());
         menu.Items.Add(exit);
@@ -215,6 +231,7 @@ public partial class ModernWindow : Window
             RefreshStatus();
             if (visible && LogPage.Visibility == Visibility.Visible) RefreshLog();
             _tray.Text = _host.TrayText();
+            UpdateTrayIcon();
             RefreshPresetStates();
             // Windows switched light/dark, the accent changed or a new month began.
             if (visible && CurrentBackground() != _appliedBackground) ApplyBackground();
@@ -335,10 +352,18 @@ public partial class ModernWindow : Window
         Add(XButtons.DpadRight, "Right");
 
         string buttons = names.Count == 0 ? "no buttons pressed" : string.Join(" + ", names);
-        // Fixed widths in a monospaced font so the numbers don't make the line jump around.
+        // Every number padded to a fixed width, so the line doesn't jump around as the values change.
         return $"Games see: {buttons}\n" +
-               $"LT {r.LeftTrigger,3}   RT {r.RightTrigger,3}   Left stick {r.LeftX,6} {r.LeftY,6}   Right stick {r.RightX,6} {r.RightY,6}";
+               $"LT {Fixed(r.LeftTrigger, 3)}    RT {Fixed(r.RightTrigger, 3)}    " +
+               $"Left stick {Fixed(r.LeftX, 6)} {Fixed(r.LeftY, 6)}    Right stick {Fixed(r.RightX, 6)} {Fixed(r.RightY, 6)}";
     }
+
+    /// <summary>
+    /// A number padded on the left with figure spaces, which are exactly as wide as a digit (with the readout's
+    /// tabular digits), so it always takes the same room.
+    /// </summary>
+    private static string Fixed(int value, int width) =>
+        value.ToString(CultureInfo.InvariantCulture).PadLeft(width, '\u2007');
 
     private void RefreshStatus()
     {

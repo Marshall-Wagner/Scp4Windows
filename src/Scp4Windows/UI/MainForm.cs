@@ -16,7 +16,8 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer _uiTimer = new() { Interval = 100 };
     private readonly NotifyIcon _tray = new();
     private readonly Icon _icon = AppIcon.Create();
-    private readonly Icon _trayIcon = AppIcon.Create(AppIcon.TraySize); // drawn at the tray's own size, so it stays sharp
+    private Icon _trayIcon; // drawn at the tray's own size, dark or white to suit the taskbar
+    private bool _trayLight;
 
     private bool _startHidden;
     private bool _exiting;
@@ -85,6 +86,8 @@ public sealed class MainForm : Form
         _host = host;
         _settings = host.Settings;
         _startHidden = startHidden;
+        _trayLight = AppIcon.TaskbarIsLight;
+        _trayIcon = AppIcon.CreateTray(_trayLight);
 
         Text = "Scp4Windows 2.0";
         Icon = _icon;
@@ -458,6 +461,18 @@ public sealed class MainForm : Form
 
     // ---------------------------------------------------------------- live refresh
 
+    /// <summary>Swaps the tray icon when the taskbar switches between light and dark.</summary>
+    private void UpdateTrayIcon()
+    {
+        bool light = AppIcon.TaskbarIsLight;
+        if (light == _trayLight) return;
+        _trayLight = light;
+        var old = _trayIcon;
+        _trayIcon = AppIcon.CreateTray(light);
+        _tray.Icon = _trayIcon;
+        old.Dispose();
+    }
+
     private void OnUiTick()
     {
         _tick++;
@@ -471,6 +486,7 @@ public sealed class MainForm : Form
             _hidHideLabel.Text = _host.HidHide.Status;
             RefreshLog();
             _tray.Text = _host.TrayText();
+            UpdateTrayIcon();
         }
 
         if (_tick % 30 == 1 && _host.CheckConflicts())

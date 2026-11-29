@@ -4,10 +4,19 @@
         xmlns:local="clr-namespace:Scp4Windows.UI.Modern"
         Title="Scp4Windows 2.0"
         Width="1060" Height="760" MinWidth="780" MinHeight="540"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI Variable Text, Segoe UI">
 
     <Window.Resources>
+        <!-- One font for all text: Windows 11's own (as in Settings and the title bar), Segoe UI on Windows 10. -->
+        <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+        <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
         <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+        <!-- Tooltips open in their own little window, so they don't pick up the window's font by themselves. -->
+        <Style TargetType="ToolTip" BasedOn="{StaticResource {x:Type ToolTip}}">
+            <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+        </Style>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <Style x:Key="PageTitle" TargetType="TextBlock">
@@ -423,7 +432,7 @@
                                 <Viewbox MaxHeight="340" Margin="0,16,0,8">
                                     <local:LiveInputView x:Name="Live" />
                                 </Viewbox>
-                                <TextBlock x:Name="XboxOutput" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap"
+                                <TextBlock x:Name="XboxOutput" FontSize="12" TextWrapping="Wrap" Typography.NumeralAlignment="Tabular"
                                            HorizontalAlignment="Center" TextAlignment="Center"
                                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
 
@@ -646,7 +655,7 @@
                     <!-- The card behind the box keeps the text readable over a background -->
                     <Border Grid.Row="1" CornerRadius="4" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
                         <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 FontFamily="Cascadia Mono, Consolas" FontSize="12"
+                                 FontSize="12" Typography.NumeralAlignment="Tabular"
                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" />
                     </Border>
                 </Grid>

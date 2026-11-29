@@ -117,7 +117,7 @@ public sealed class LiveInputView : FrameworkElement
         return silhouette;
     }
 
-    private static readonly Typeface LabelFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
+    private Typeface _labelFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
     // The pad's own colours, the same in light and dark mode: it's a picture of a black controller.
     private static readonly Brush BodyFill = Frozen(new LinearGradientBrush(Color.FromRgb(0x5C, 0x5C, 0x5C), Color.FromRgb(0x3A, 0x3A, 0x3A), 90));
@@ -230,6 +230,9 @@ public sealed class LiveInputView : FrameworkElement
         _accent = TryFindResource("AccentFillColorDefaultBrush") as Brush ?? Brushes.DodgerBlue;
         _onAccent = TryFindResource("TextOnAccentFillColorPrimaryBrush") as Brush ?? Brushes.White;
         _dip = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+        // Printed labels in the same font as the rest of the window.
+        var font = System.Windows.Documents.TextElement.GetFontFamily(this);
+        if (!Equals(_labelFace.FontFamily, font)) _labelFace = new Typeface(font, FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
         var s = _state;
         var l = Shape;
         double faceX = DesignWidth - l.DpadX;
@@ -471,7 +474,7 @@ public sealed class LiveInputView : FrameworkElement
 
     private void Label(DrawingContext dc, string text, Point center, double size, Brush brush)
     {
-        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, LabelFace, size, brush, _dip);
+        var ft = new FormattedText(text, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, _labelFace, size, brush, _dip);
         dc.DrawText(ft, new Point(center.X - ft.Width / 2, center.Y - ft.Height / 2));
     }
 

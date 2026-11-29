@@ -1,42 +1,114 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
-using System.Runtime.InteropServices;
 using System.Text;
 
 namespace Scp4Windows.UI;
 
 /// <summary>
 /// The app's icon: a black DualShock seen from above, with the grey D-pad, the four coloured face buttons and
-/// both sticks. A light rim keeps it visible on a dark taskbar. Drawn in code at whatever size is needed, so it's
-/// sharp in the tray, the title bar and the taskbar alike. app.ico (the exe's own icon, shown in Explorer and on
-/// shortcuts) is saved from this same drawing with <see cref="WriteIco"/>.
+/// both sticks. A thin dark edge and a lighter top make it stand out on light and dark backgrounds alike. Drawn
+/// in code at whatever size is needed, so it's sharp in the title bar and the taskbar. app.ico (the exe's own
+/// icon, shown in Explorer and on shortcuts) is saved from this same drawing with <see cref="WriteIco"/>.
+///
+/// The tray gets a simpler version (<see cref="CreateTray"/>): at 16 pixels the rim and the coloured buttons only
+/// blur into a halo, so there it's a plain one-colour silhouette, like Windows' own tray icons.
 /// </summary>
 internal static class AppIcon
 {
     /// <summary>The sizes app.ico holds; Windows picks the closest one for each place it shows the icon.</summary>
     public static readonly int[] IcoSizes = [16, 20, 24, 32, 40, 48, 64, 256];
 
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyIcon(IntPtr handle);
-
     /// <summary>The size of a tray icon on this screen (16 px at 100% scaling, 24 at 150%, ...).</summary>
     public static int TraySize => System.Windows.Forms.SystemInformation.SmallIconSize.Width;
+
+    /// <summary>
+    /// Whether the taskbar is light: Settings > Personalization > Colors > "Choose your default Windows mode".
+    /// (Apps can be dark while the taskbar is light, and the other way round.)
+    /// </summary>
+    public static bool TaskbarIsLight
+    {
+        get
+        {
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+                return key?.GetValue("SystemUsesLightTheme") is int light && light != 0;
+            }
+            catch
+            {
+                return false; // Windows' default is a dark taskbar
+            }
+        }
+    }
 
     public static Icon Create(int size = 32)
     {
         using var bmp = Render(size);
-        IntPtr hIcon = bmp.GetHicon();
-        try
+        return ToIcon(bmp);
+    }
+
+    /// <summary>The tray icon for this screen and taskbar: dark on a light taskbar, white on a dark one.</summary>
+    public static Icon CreateTray(bool lightTaskbar)
+    {
+        using var bmp = RenderTray(TraySize, lightTaskbar);
+        return ToIcon(bmp);
+    }
+
+    /// <summary>
+    /// Makes an icon through a one-image .ico, which keeps soft edges as they are. (Bitmap.GetHicon builds a rough
+    /// mask from the transparency, which leaves a fringe around anti-aliased edges.)
+    /// </summary>
+    private static Icon ToIcon(Bitmap bmp)
+    {
+        using var png = new MemoryStream();
+        bmp.Save(png, ImageFormat.Png);
+        using var ico = new MemoryStream();
+        WriteIcoImages(ico, [(bmp.Width, png.ToArray())]);
+        ico.Position = 0;
+        return new Icon(ico);
+    }
+
+    /// <summary>
+    /// The tray version: the controller as one solid shape with the sticks cut out, and the D-pad and face
+    /// buttons too when there's room. No rim and no colours, so it stays crisp at 16 pixels.
+    /// </summary>
+    internal static Bitmap RenderTray(int size, bool lightTaskbar)
+    {
+        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+        g.Clear(Color.Transparent);
+        float scale = size / 64f;
+        g.ScaleTransform(scale, scale);
+
+        using var ink = new SolidBrush(lightTaskbar ? Color.FromArgb(0x1C, 0x1C, 0x1C) : Color.White);
+        foreach (float x in new[] { 9f, 42f })
         {
-            // Clone so the icon owns its own handle, then release the GDI one.
-            return (Icon)Icon.FromHandle(hIcon).Clone();
+            using var bump = RoundedRect(x, 8.5f, 13, 8, 3);
+            g.FillPath(ink, bump);
         }
-        finally
+
+        // One path, filled even-odd: the body, with every part inside it left as a hole.
+        using var shape = Body();
+        shape.FillMode = FillMode.Alternate;
+        float stick = size < 24 ? 5f : 4.4f; // bigger at tray size, so the holes don't close up
+        foreach (float x in new[] { 24.5f, 39.5f }) shape.AddEllipse(x - stick, 33 - stick, stick * 2, stick * 2);
+        if (size >= 20)
         {
-            DestroyIcon(hIcon);
+            const float cx = 15, cy = 24.5f, arm = 5f, half = 1.9f;
+            shape.AddPolygon(new PointF[]
+            {
+                new(cx - half, cy - arm), new(cx + half, cy - arm), new(cx + half, cy - half), new(cx + arm, cy - half),
+                new(cx + arm, cy + half), new(cx + half, cy + half), new(cx + half, cy + arm), new(cx - half, cy + arm),
+                new(cx - half, cy + half), new(cx - arm, cy + half), new(cx - arm, cy - half), new(cx - half, cy - half),
+            });
+            foreach (var (x, y) in new[] { (49f, 19.9f), (53.6f, 24.5f), (49f, 29.1f), (44.4f, 24.5f) })
+                shape.AddEllipse(x - 2.1f, y - 2.1f, 4.2f, 4.2f);
         }
+        g.FillPath(ink, shape);
+        return bmp;
     }
 
     /// <summary>Draws the icon at <paramref name="size"/>x<paramref name="size"/> pixels.</summary>
@@ -54,13 +126,13 @@ internal static class AppIcon
         bool small = size < 24;    // leave out what would only be a smudge at tray size
         bool large = size >= 48;   // room for the D-pad's separate buttons
         bool huge = size >= 128;   // room for the face buttons' symbols
-        float rim = Math.Max(1f / scale, 0.6f); // about one real pixel, a little more on the biggest sizes
+        float rim = Math.Max(1f / scale, 0.6f); // the edge: about one real pixel, a little more on the biggest sizes
 
         // L1/R1 peeking out behind the top corners.
         if (!small)
         {
             using var shoulder = new SolidBrush(Color.FromArgb(0x6A, 0x6A, 0x6A));
-            using var shoulderEdge = new Pen(Color.FromArgb(0xC8, 0xC8, 0xC8), rim);
+            using var shoulderEdge = new Pen(Color.FromArgb(0x14, 0x14, 0x14), rim);
             foreach (float x in new[] { 9f, 42f })
             {
                 using var bump = RoundedRect(x, 8.5f, 13, 8, 3);
@@ -73,9 +145,9 @@ internal static class AppIcon
         {
             // From the top edge to the bottom of the handles (past its ends, a gradient brush starts over).
             using var fill = new LinearGradientBrush(new PointF(0, 11), new PointF(0, 58),
-                Color.FromArgb(0x5E, 0x5E, 0x5E), Color.FromArgb(0x22, 0x22, 0x22));
+                Color.FromArgb(0x70, 0x70, 0x70), Color.FromArgb(0x26, 0x26, 0x26));
             g.FillPath(fill, body);
-            using var edge = new Pen(Color.FromArgb(0xD0, 0xD0, 0xD0), rim) { LineJoin = LineJoin.Round };
+            using var edge = new Pen(Color.FromArgb(0x14, 0x14, 0x14), rim) { LineJoin = LineJoin.Round };
             g.DrawPath(edge, body);
         }
 
@@ -204,7 +276,11 @@ internal static class AppIcon
             bmp.Save(png, ImageFormat.Png);
             images.Add((size, png.ToArray()));
         }
+        WriteIcoImages(output, images);
+    }
 
+    private static void WriteIcoImages(Stream output, IReadOnlyList<(int Size, byte[] Png)> images)
+    {
         using var w = new BinaryWriter(output, Encoding.UTF8, leaveOpen: true);
         w.Write((short)0);            // reserved
         w.Write((short)1);            // 1 = icon
