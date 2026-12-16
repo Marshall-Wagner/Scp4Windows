@@ -66,7 +66,9 @@ public sealed class ControllerItem : INotifyPropertyChanged
         Silhouette = LiveInputView.Silhouette(device.Kind);
         ConnectionGlyph = IsBluetooth ? BluetoothGlyph : UsbGlyph;
         Details = $"{(IsBluetooth ? "Bluetooth" : "USB")}, player {player}, " +
-                  (Session.HasVirtual ? "Xbox 360 controller" : "Waiting for the Xbox 360 driver");
+                  (!device.HasController ? "No controller connected to the adapter"
+                   : Session.HasVirtual ? "Xbox 360 controller"
+                   : "Waiting for the Xbox 360 driver");
 
         var battery = device.Battery;
         HasBattery = battery.Percent is not null;

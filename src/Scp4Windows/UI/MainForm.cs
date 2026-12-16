@@ -476,6 +476,7 @@ public sealed class MainForm : Form
             _busLabel.Text = _host.Manager.BusStatus;
             _busLabel.ForeColor = _host.Manager.BusReady ? SystemColors.ControlText : Color.Firebrick;
             _hidHideLabel.Text = _host.HidHide.Status;
+            _restartAdminButton.Visible = _host.HidHide.NeedsAdmin && !_host.HidHide.Elevated;
             RefreshLog();
             _tray.Text = _host.TrayText();
             UpdateTrayIcon();
@@ -513,7 +514,8 @@ public sealed class MainForm : Form
             SetText(item, 1, s.Device.DisplayName);
             SetText(item, 2, s.Device.Connection == ConnectionType.Bluetooth ? "Bluetooth" : "USB");
             SetText(item, 3, s.Device.Battery.ToString());
-            SetText(item, 4, s.HasVirtual ? $"Xbox 360 #{s.PlayerIndex + 1}" : "waiting for driver");
+            SetText(item, 4, !s.Device.HasController ? "no controller on adapter"
+                : s.HasVirtual ? $"Xbox 360 #{s.PlayerIndex + 1}" : "waiting for driver");
         }
 
         if (_list.Items.Count == 0 && _list.SelectedItems.Count == 0) UpdateButtons();

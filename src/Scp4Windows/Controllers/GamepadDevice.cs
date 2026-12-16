@@ -33,6 +33,12 @@ public abstract class GamepadDevice : IDisposable
     public ulong? BluetoothAddress { get; }
     public BatteryStatus Battery { get; protected set; } = BatteryStatus.Unknown;
 
+    /// <summary>
+    /// Whether a controller is really there. Only false for a wireless adapter with no controller connected to
+    /// it: it then gets no virtual Xbox 360 pad, so games don't see a controller that isn't there.
+    /// </summary>
+    public virtual bool HasController => true;
+
     protected GamepadDevice(HidDevice hid, ConnectionType connection)
     {
         Hid = hid;

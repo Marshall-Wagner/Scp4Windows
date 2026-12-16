@@ -46,6 +46,36 @@ public class TimingTests
     }
 
     [Fact]
+    public void QuietControllerShowsZeroRateAndAGapRightAway()
+    {
+        var m = new TimingMonitor(TicksPerSecond);
+        long last = Feed(m, Start, 300, 4); // 1.2 s at 250 Hz, then nothing
+
+        m.OnQuiet(last + 1000 * Ms); // reads time out once a second while it's quiet
+        m.OnQuiet(last + 2000 * Ms);
+
+        var quiet = Assert.NotNull(m.Current);
+        Assert.Equal(0, quiet.ReportsPerSecond);
+        Assert.Equal(1, quiet.GapsLastMinute);              // counted while still going on
+        Assert.Equal(2000.0, quiet.AvgIntervalMs, 3);        // how long it has been quiet
+        Assert.Equal(2000.0, quiet.WorstIntervalMs, 3);
+    }
+
+    [Fact]
+    public void PauseCountedWhileQuietIsNotCountedAgainWhenUpdatesResume()
+    {
+        var m = new TimingMonitor(TicksPerSecond);
+        long last = Feed(m, Start, 300, 4);
+        m.OnQuiet(last + 1000 * Ms);
+        Feed(m, last + 1500 * Ms, 600, 4); // updates resume after a 1.5 s pause, for 2.4 s
+
+        var t = Assert.NotNull(m.Current);
+        Assert.Equal(1, t.GapsLastMinute);
+        Assert.Equal(1500.0, t.LongestGapMs, 3);
+        Assert.Equal(250, t.ReportsPerSecond);
+    }
+
+    [Fact]
     public void GapIsCountedAndShowsAsWorstInterval()
     {
         var m = new TimingMonitor(TicksPerSecond);

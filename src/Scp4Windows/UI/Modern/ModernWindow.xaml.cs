@@ -368,6 +368,8 @@ public partial class ModernWindow : Window
             bus ? "Xbox 360 driver ready" : "Xbox 360 driver not available");
         BusBar.Visibility = bus ? Visibility.Collapsed : Visibility.Visible;
         BusBarText.Text = _host.Manager.BusStatus;
+        // HidHide can become reachable later (its configuration app was open at start), so keep this current.
+        AdminBar.Visibility = _host.HidHide.NeedsAdmin && !_host.HidHide.Elevated ? Visibility.Visible : Visibility.Collapsed;
 
         var h = _host.HidHide;
         int hidden = h.HiddenCount;
@@ -765,13 +767,14 @@ public partial class ModernWindow : Window
 
     private void OnApplyHex(object sender, RoutedEventArgs e)
     {
-        string text = HexBox.Text.Trim().TrimStart('#');
-        if (text.Length != 6 || !int.TryParse(text, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out _))
+        // The same check the settings file gets: exactly six hex digits, with or without a leading '#'.
+        string hex = AppSettings.NormalizeHex(HexBox.Text, fallback: "");
+        if (hex.Length == 0)
         {
             HexError.Visibility = Visibility.Visible;
             return;
         }
-        ApplyPickedColor("#" + text);
+        ApplyPickedColor(hex);
         ColorPopup.IsOpen = false;
     }
 

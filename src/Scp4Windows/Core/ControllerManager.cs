@@ -15,6 +15,7 @@ public sealed class ControllerManager : IDisposable
 {
     private const int ScanIntervalMs = 2000;
     private const int BusRetryMs = 3000;
+    private const int VirtualRetryMs = 10000;
 
     private readonly AppSettings _settings;
     private readonly HidHideManager _hidHide;
@@ -24,6 +25,7 @@ public sealed class ControllerManager : IDisposable
     private readonly AutoResetEvent _scanSignal = new(false);
     private readonly Dictionary<string, long> _retryAfter = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _lastOpenError = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<ControllerSession, long> _virtualRetryAfter = []; // only touched by the scan thread
     private readonly Thread _thread;
 
     private volatile bool _running = true;
@@ -90,6 +92,7 @@ public sealed class ControllerManager : IDisposable
         RemoveEndedSessions();
         AddNewControllers();
         AttachVirtualPads();
+        _hidHide.RetryPending(Sessions.Select(s => s.Device.Hid.Info.InstanceId));
     }
 
     private void EnsureBus()
@@ -204,29 +207,58 @@ public sealed class ControllerManager : IDisposable
     private void AttachVirtualPads()
     {
         if (_client is null) return;
-        foreach (var session in Sessions.Where(s => s.IsAlive && !s.HasVirtual))
+        long now = Environment.TickCount64;
+        foreach (var session in Sessions.Where(s => s.IsAlive && !s.HasVirtual && s.Device.HasController))
         {
+            if (_virtualRetryAfter.TryGetValue(session, out long after) && now < after) continue;
+            VirtualXbox360 pad;
             try
             {
-                session.AttachVirtual(new VirtualXbox360(_client));
-                Log.Info($"{session.Device}: virtual Xbox 360 controller connected.");
+                pad = new VirtualXbox360(_client);
+            }
+            catch (Exception ex) when (IsBusFailure(ex))
+            {
+                // The connection to the driver itself is broken (for example the driver was restarted), so every
+                // virtual pad on it is gone too. Reconnect on the next scan and give every controller a new pad.
+                Log.Error($"{session.Device}: lost the connection to the virtual controller driver", ex);
+                ResetBus();
+                return;
             }
             catch (Exception ex)
             {
-                Log.Error($"{session.Device}: could not create virtual Xbox 360 controller", ex);
-                // The bus handle may be stale (driver restarted); reconnect on the next scan.
-                try
-                {
-                    _client.Dispose();
-                }
-                catch
-                {
-                    // Already broken.
-                }
-                _client = null;
-                return;
+                // Only this controller's pad failed (for example no free slot): the others keep working.
+                if (!_virtualRetryAfter.ContainsKey(session))
+                    Log.Error($"{session.Device}: could not create a virtual Xbox 360 controller, retrying every {VirtualRetryMs / 1000} s", ex);
+                _virtualRetryAfter[session] = now + VirtualRetryMs;
+                continue;
             }
+
+            session.AttachVirtual(pad);
+            _virtualRetryAfter.Remove(session);
+            Log.Info($"{session.Device}: virtual Xbox 360 controller connected.");
         }
+        foreach (var ended in _virtualRetryAfter.Keys.Where(s => !s.IsAlive).ToList()) _virtualRetryAfter.Remove(ended);
+    }
+
+    /// <summary>Errors that mean the connection to ViGEmBus is unusable, not just one virtual pad.</summary>
+    private static bool IsBusFailure(Exception ex) =>
+        ex is VigemBusNotFoundException or VigemBusAccessFailedException or VigemBusInvalidHandleException
+            or VigemBusVersionMismatchException or VigemIsDisposingException or ObjectDisposedException;
+
+    /// <summary>Drops the driver connection and every virtual pad made on it; the next scan starts over.</summary>
+    private void ResetBus()
+    {
+        foreach (var s in Sessions) s.DetachVirtual();
+        try
+        {
+            _client?.Dispose();
+        }
+        catch
+        {
+            // Already broken.
+        }
+        _client = null;
+        _virtualRetryAfter.Clear();
     }
 
     public void Dispose()

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Security;
 using System.Security.Principal;
 using System.Text;
+using System.Xml.Linq;
 
 namespace Scp4Windows.Core;
 
@@ -25,11 +26,31 @@ public static class AutoStart
     {
         var (exit, output) = RunSchtasks($"/Query /TN \"{TaskName}\" /XML");
         if (exit != 0) return new TaskInfo(false, false, false);
+        return ParseTaskXml(output, Environment.ProcessPath ?? "");
+    }
 
-        string exe = Environment.ProcessPath ?? "";
-        bool points = output.Contains(SecurityElement.Escape(exe)!, StringComparison.OrdinalIgnoreCase);
-        bool elevated = output.Contains("<RunLevel>HighestAvailable</RunLevel>", StringComparison.OrdinalIgnoreCase);
-        return new TaskInfo(true, points, elevated);
+    /// <summary>
+    /// Reads the task Task Scheduler exported: whether it starts <paramref name="exePath"/> and runs with admin
+    /// rights. The XML is parsed rather than searched as text, because Task Scheduler and our own XML escape
+    /// characters such as apostrophes differently.
+    /// </summary>
+    internal static TaskInfo ParseTaskXml(string xml, string exePath)
+    {
+        try
+        {
+            var doc = XDocument.Parse(xml.Trim());
+            var ns = doc.Root?.Name.Namespace ?? XNamespace.None;
+            string command = (doc.Descendants(ns + "Command").FirstOrDefault()?.Value ?? "").Trim().Trim('"');
+            bool points = command.Length > 0 && string.Equals(command, exePath, StringComparison.OrdinalIgnoreCase);
+            bool elevated = doc.Descendants(ns + "RunLevel")
+                .Any(e => e.Value.Trim().Equals("HighestAvailable", StringComparison.OrdinalIgnoreCase));
+            return new TaskInfo(true, points, elevated);
+        }
+        catch (System.Xml.XmlException ex)
+        {
+            Log.Warn($"Could not read the startup task's settings: {ex.Message}");
+            return new TaskInfo(true, false, false);
+        }
     }
 
     /// <summary>

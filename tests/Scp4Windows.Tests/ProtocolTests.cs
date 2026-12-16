@@ -61,6 +61,20 @@ public class DualShock4Tests
     }
 
     [Fact]
+    public void Wireless_adapter_reports_whether_a_controller_is_connected_to_it()
+    {
+        var r = new byte[64];
+        r[0] = 0x01;
+        r[31] = 0x04; // the adapter sets bit 2 while no controller is connected to it
+        Assert.False(DualShock4Device.AdapterHasController(r));
+
+        r[31] = 0x00;
+        Assert.True(DualShock4Device.AdapterHasController(r));
+        r[31] = 0xFB; // only bit 2 matters
+        Assert.True(DualShock4Device.AdapterHasController(r));
+    }
+
+    [Fact]
     public void Parses_bluetooth_full_report_at_offset_3()
     {
         var r = new byte[78];

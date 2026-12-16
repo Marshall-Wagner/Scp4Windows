@@ -85,7 +85,8 @@ public sealed class ControllerSession : IDisposable
         }
     }
 
-    private void DetachVirtual()
+    /// <summary>Removes the virtual pad (if any); the manager gives the session a new one on its next scan.</summary>
+    public void DetachVirtual()
     {
         var v = _virtual;
         _virtual = null;
@@ -154,6 +155,7 @@ public sealed class ControllerSession : IDisposable
         bool rateLogged = false;
         long startedAt = Environment.TickCount64;
         long nextGapLog = 0;
+        bool hadController = Device.HasController;
 
         while (_running)
         {
@@ -171,7 +173,13 @@ public sealed class ControllerSession : IDisposable
                 }
                 break;
             }
-            if (read == 0) continue;
+            if (read == 0)
+            {
+                // A second without updates: keep the rate and gap count current instead of showing the last ones.
+                if (_timing.OnQuiet(Stopwatch.GetTimestamp()) && _timing.Current is { } quiet)
+                    ReportsPerSecond = quiet.ReportsPerSecond;
+                continue;
+            }
             long receivedAt = Stopwatch.GetTimestamp();
 
             if (!firstReportLogged)
@@ -213,6 +221,23 @@ public sealed class ControllerSession : IDisposable
             {
                 _state = state;
                 _report = report;
+            }
+
+            if (!Device.HasController)
+            {
+                // A wireless adapter with no controller connected: no virtual pad (one comes back with the controller).
+                if (_virtual is not null)
+                {
+                    DetachVirtual();
+                    Log.Info($"{Device}: virtual Xbox 360 controller removed until a controller connects.");
+                }
+                hadController = false;
+                continue;
+            }
+            if (!hadController)
+            {
+                hadController = true;
+                _onEnded(); // ask for a scan now, so the new virtual pad doesn't wait for the next one
             }
 
             var pad = _virtual;
@@ -391,10 +416,31 @@ public sealed class ControllerSession : IDisposable
         {
             // Handle may already be closed.
         }
-        _inputThread.Join(ReadTimeoutMs * 2);
-        _outputThread.Join(2000);
+        bool stopped = _inputThread.Join(ReadTimeoutMs * 2) & _outputThread.Join(2000);
+
+        // The virtual pad goes right away, so games never keep a pad for a controller that's gone. Using it from
+        // a thread that hasn't stopped yet only throws, which that thread catches.
         DetachVirtual();
-        Device.Dispose();
+
+        if (stopped)
+        {
+            Device.Dispose();
+        }
+        else
+        {
+            // A thread is still inside a read or write (a slow driver finishing the cancel). Closing the device
+            // now would free the handle and events that I/O is still using, so close it once both have stopped.
+            Log.Warn($"{Device}: still finishing a read or write; closing it when that's done.");
+            var device = Device;
+            var input = _inputThread;
+            var output = _outputThread;
+            new Thread(() =>
+            {
+                input.Join();
+                output.Join();
+                device.Dispose();
+            }) { IsBackground = true, Name = $"Close {Slot}" }.Start();
+        }
         // The wait handles are left to the finalizer: a late ViGEm callback may still touch them.
     }
 }

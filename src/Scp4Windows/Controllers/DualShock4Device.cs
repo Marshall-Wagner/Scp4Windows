@@ -19,8 +19,16 @@ public sealed class DualShock4Device : GamepadDevice
     private const byte BtPollIntervalMs = 4; // 250 Hz over Bluetooth, the common default
 
     private int _reducedReports;
+    private volatile bool _adapterLinked; // the wireless adapter has a controller connected to it
 
     public override ControllerKind Kind => ControllerKind.DualShock4;
+
+    /// <summary>
+    /// The Sony USB wireless adapter is plugged in even when no DS4 is paired or switched on, and it keeps sending
+    /// input reports anyway. It only counts as a controller while one is connected to it; until the first report
+    /// says so it doesn't, so games never see a pad appear and vanish at startup.
+    /// </summary>
+    public override bool HasController => Hid.Info.ProductId != PidWirelessAdapter || _adapterLinked;
 
     public override string DisplayName => Hid.Info.ProductId switch
     {
@@ -48,6 +56,24 @@ public sealed class DualShock4Device : GamepadDevice
 
     public override bool TryParseInput(ReadOnlySpan<byte> report, ref PadState state)
     {
+        if (Hid.Info.ProductId == PidWirelessAdapter && report.Length >= 64 && report[0] == 0x01)
+        {
+            bool linked = AdapterHasController(report);
+            if (linked != _adapterLinked)
+            {
+                _adapterLinked = linked;
+                Log.Info(linked ? $"{DisplayName}: a controller connected to the adapter."
+                                : $"{DisplayName}: no controller connected to the adapter.");
+            }
+            if (!linked)
+            {
+                // Nothing pressed while no controller is there, so nothing can stick.
+                state = PadState.Neutral;
+                Battery = BatteryStatus.Unknown;
+                return true;
+            }
+        }
+
         if (report.Length >= 78 && report[0] == 0x11 && !PassesBluetoothCrc(report, 74)) return false;
         if (!ParseReport(report, Connection, ref state, out var battery, out bool reduced)) return false;
 
@@ -56,6 +82,12 @@ public sealed class DualShock4Device : GamepadDevice
         if (reduced && ++_reducedReports % 1000 == 0) RequestFullReports();
         return true;
     }
+
+    /// <summary>
+    /// For the wireless adapter's USB report 0x01: bit 2 of byte 31 is set while no controller is connected to
+    /// it (Linux's hid-sony driver checks the same bit). A DS4 plugged in directly always has it clear.
+    /// </summary>
+    internal static bool AdapterHasController(ReadOnlySpan<byte> report) => (report[31] & 0x04) == 0;
 
     /// <summary>Pure report decoder (no CRC check) so it can be tested without hardware.</summary>
     internal static bool ParseReport(ReadOnlySpan<byte> report, ConnectionType connection, ref PadState state,

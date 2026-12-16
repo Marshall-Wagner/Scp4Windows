@@ -90,6 +90,34 @@ public class SystemHelperTests
         Assert.Equal("A4:15:66:12:34:56", BluetoothHelper.FormatAddress(0xA41566123456ul));
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\O'Brien\Scp4Windows\Scp4Windows.exe")]
+    [InlineData(@"C:\Program Files\Pad & Bridge\Scp4Windows.exe")]
+    [InlineData(@"E:\VS Code Projects\DS4Windows but Better\Scp4Windows.exe")]
+    public void Autostart_task_is_recognized_whatever_characters_its_path_has(string exe)
+    {
+        // Our own XML escapes an apostrophe as &apos;; Task Scheduler's export leaves it as it is.
+        string ours = AutoStart.BuildTaskXml(exe, elevated: true);
+        string exported = ours.Replace("&apos;", "'");
+
+        foreach (string xml in new[] { ours, exported })
+        {
+            var info = AutoStart.ParseTaskXml(xml, exe);
+            Assert.True(info.PointsToThisExe);
+            Assert.True(info.Elevated);
+        }
+        Assert.False(AutoStart.ParseTaskXml(ours, @"D:\Elsewhere\Scp4Windows.exe").PointsToThisExe);
+    }
+
+    [Fact]
+    public void Autostart_task_without_admin_rights_is_reported_as_such()
+    {
+        const string exe = @"C:\Tools\Scp4Windows\Scp4Windows.exe";
+        var info = AutoStart.ParseTaskXml(AutoStart.BuildTaskXml(exe, elevated: false), exe);
+        Assert.True(info.PointsToThisExe);
+        Assert.False(info.Elevated);
+    }
+
     [Fact]
     public void Autostart_task_xml_avoids_task_scheduler_pitfalls()
     {

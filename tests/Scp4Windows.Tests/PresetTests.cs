@@ -89,6 +89,20 @@ public class PresetTests
     }
 
     [Theory]
+    [InlineData("#00ff00", "#00FF00")]
+    [InlineData("00FF00", "#00FF00")]
+    [InlineData("  #2e86de ", "#2E86DE")]
+    [InlineData("# 1234A", "")]  // a space is not a hex digit, even though a number parser would skip it
+    [InlineData("#00FF0", "")]   // too short
+    [InlineData("#00FF00F", "")] // too long
+    [InlineData("#GG0000", "")]
+    [InlineData("", "")]
+    public void ColorsMustBeSixHexDigits(string typed, string expected)
+    {
+        Assert.Equal(expected, AppSettings.NormalizeHex(typed, fallback: ""));
+    }
+
+    [Theory]
     [InlineData("  Night   gaming ", "Night gaming")]
     [InlineData("   ", "")]
     [InlineData(null, "")]

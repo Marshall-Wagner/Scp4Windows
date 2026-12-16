@@ -50,6 +50,16 @@ public static unsafe class HidHide
         }
     }
 
+    /// <summary>
+    /// Whether the control device can be opened right now: one try, no waiting. It can't while HidHide's
+    /// configuration app holds the only handle, or when this HidHide version only lets administrators in.
+    /// </summary>
+    public static bool CanOpen()
+    {
+        using var h = CreateFile(ControlDevice, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, IntPtr.Zero, OPEN_EXISTING, 0, IntPtr.Zero);
+        return !h.IsInvalid;
+    }
+
     public static List<string> GetBlockedDevices()
     {
         using var h = Open();

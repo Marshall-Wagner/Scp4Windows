@@ -118,30 +118,58 @@ public sealed class AppHost : IDisposable
 
     public async Task RefreshAutostartAsync()
     {
-        Autostart = await Task.Run(AutoStart.Query);
+        await QueryAutostartAsync();
         AutostartChanged?.Invoke();
     }
 
-    /// <summary>Creates or removes the startup task. Returns an error message, or null on success.</summary>
+    private async Task QueryAutostartAsync()
+    {
+        try
+        {
+            Autostart = await Task.Run(AutoStart.Query);
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Could not check the startup task", ex);
+        }
+    }
+
+    /// <summary>
+    /// Creates or removes the startup task. Returns an error message, or null on success. Never throws, and
+    /// always ends the "Updating..." state, whatever goes wrong.
+    /// </summary>
     public async Task<string?> SetAutostartAsync(bool enable)
     {
-        if (AutostartBusy) return null;
+        if (AutostartBusy) return "The startup task is still being updated. Try again in a moment.";
         AutostartBusy = true;
         AutostartChanged?.Invoke();
         bool elevated = WantElevatedAutostart;
-
-        var (ok, error) = await Task.Run(() =>
+        string? error;
+        try
         {
-            string? err;
-            bool success = enable ? AutoStart.Enable(elevated, out err) : AutoStart.Disable(out err);
-            return (success, err);
-        });
-        if (!ok) Log.Warn($"Start with Windows: {error}");
+            error = await Task.Run(() =>
+            {
+                string? err;
+                bool success = enable ? AutoStart.Enable(elevated, out err) : AutoStart.Disable(out err);
+                return success ? null : err ?? "Unknown error.";
+            });
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
 
-        Autostart = await Task.Run(AutoStart.Query);
-        AutostartBusy = false;
-        AutostartChanged?.Invoke();
-        return ok ? null : error ?? "Unknown error.";
+        try
+        {
+            if (error is not null) Log.Warn($"Start with Windows: {error}");
+            await QueryAutostartAsync();
+        }
+        finally
+        {
+            AutostartBusy = false;
+            AutostartChanged?.Invoke();
+        }
+        return error;
     }
 
     /// <summary>Looks for DS4Windows, ScpToolkit and similar. Returns true when the result changed.</summary>

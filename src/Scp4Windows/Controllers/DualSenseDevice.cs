@@ -152,12 +152,14 @@ public sealed class DualSenseDevice : GamepadDevice
     {
         if (!_ledsReset)
         {
-            // Fade out the power-on light animation first, otherwise the pad ignores our lightbar color.
-            Send(c =>
+            // Fade out the power-on light animation first, otherwise the pad ignores our lightbar color. Only
+            // count it as done once it went through: if it failed, report failure so the caller tries again.
+            bool reset = Send(c =>
             {
                 c[OValidFlag2] = Flag2LightbarSetupEnable;
                 c[OLightbarSetup] = LightbarSetupLightOut;
             });
+            if (!reset) return false;
             _ledsReset = true;
         }
 

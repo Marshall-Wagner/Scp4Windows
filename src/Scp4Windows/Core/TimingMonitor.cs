@@ -62,6 +62,7 @@ public sealed class TimingMonitor
     private int _closed;
     private long _bucketStart;
     private long _lastReport;
+    private bool _pauseCounted; // the pause going on now has already been counted as a gap
     private volatile Snapshot? _published;
 
     public TimingMonitor() : this(Stopwatch.Frequency)
@@ -91,12 +92,36 @@ public sealed class TimingMonitor
             b.IntervalMax = Math.Max(b.IntervalMax, interval);
             if (interval > GapThresholdMs)
             {
-                b.Gaps++;
+                if (!_pauseCounted) b.Gaps++; // OnQuiet may have counted this pause already
                 b.LongestGap = Math.Max(b.LongestGap, interval);
             }
         }
         _lastReport = timestamp;
+        _pauseCounted = false;
         return published;
+    }
+
+    /// <summary>
+    /// Records that no update arrived for a while (a read timed out). Keeps the summary current while the
+    /// controller is quiet: it shows 0 updates a second, and a pause longer than <see cref="GapThresholdMs"/>
+    /// counts as a gap straight away instead of only once updates resume. Returns true when a new summary was
+    /// just published.
+    /// </summary>
+    public bool OnQuiet(long timestamp)
+    {
+        if (_lastReport != 0)
+        {
+            double pause = (timestamp - _lastReport) / _ticksPerMs;
+            ref var b = ref _buckets[_current];
+            b.IntervalMax = Math.Max(b.IntervalMax, pause);
+            if (pause > GapThresholdMs)
+            {
+                if (!_pauseCounted) b.Gaps++;
+                _pauseCounted = true;
+                b.LongestGap = Math.Max(b.LongestGap, pause);
+            }
+        }
+        return RollIfDue(timestamp);
     }
 
     /// <summary>Records how long one update took from arrival to the virtual controller.</summary>
@@ -123,7 +148,10 @@ public sealed class TimingMonitor
         _closed = Math.Min(_closed + 1, BucketCount);
         ref var last = ref _buckets[_current];
         int reportsPerSecond = (int)Math.Round(last.Reports * 1000 / elapsedMs);
-        double avgInterval = last.IntervalCount > 0 ? last.IntervalSum / last.IntervalCount : 0;
+        // A second with no updates at all shows how long the controller has been quiet.
+        double avgInterval = last.IntervalCount > 0 ? last.IntervalSum / last.IntervalCount
+            : _lastReport != 0 ? (now - _lastReport) / _ticksPerMs
+            : 0;
 
         double worstInterval = 0, delaySum = 0, worstDelay = 0, longestGap = 0;
         int delayCount = 0, gaps = 0;

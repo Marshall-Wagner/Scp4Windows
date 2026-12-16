@@ -17,9 +17,13 @@ public sealed class HidHideManager
         public bool WeActivated { get; set; }
     }
 
+    private const int RetryMs = 10_000;
+
     private readonly object _sync = new();
     private readonly string _stateFile = Path.Combine(AppSettings.Directory, "hidhide-state.json");
     private readonly HashSet<string> _hiddenByUs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _pendingHide = new(StringComparer.OrdinalIgnoreCase); // couldn't be hidden yet
+    private long _nextRetry;
     private bool _weActivated;
     private bool _appAllowed;
 
@@ -93,7 +97,12 @@ public sealed class HidHideManager
         if (string.IsNullOrEmpty(instanceId)) return;
         lock (_sync)
         {
-            if (!Enabled || !Accessible || _hiddenByUs.Contains(instanceId)) return;
+            if (!Enabled || _hiddenByUs.Contains(instanceId)) return;
+            if (!Accessible)
+            {
+                if (Installed) _pendingHide.Add(instanceId); // hidden once HidHide can be reached (RetryPending)
+                return;
+            }
             try
             {
                 if (!_appAllowed)
@@ -117,12 +126,42 @@ public sealed class HidHideManager
                 }
 
                 Persist();
+                _pendingHide.Remove(instanceId);
                 Log.Info($"HidHide: hid {instanceId} from other apps.");
             }
             catch (Exception ex)
             {
-                Log.Error("HidHide: could not hide controller", ex);
+                // Usually HidHide's configuration app holding the only handle for a moment: try again later.
+                if (_pendingHide.Add(instanceId)) Log.Error("HidHide: could not hide controller, will try again", ex);
             }
+            UpdateStatus();
+        }
+    }
+
+    /// <summary>
+    /// Called by the controller scan every couple of seconds; does something at most every 10 s, and only while
+    /// a controller is still waiting to be hidden. If HidHide couldn't be reached (its configuration app was open,
+    /// or it needs admin rights), checks again with a single quick try, and once it can be reached hides the
+    /// connected controllers that are waiting. <paramref name="connected"/> are the controllers connected now.
+    /// </summary>
+    public void RetryPending(IEnumerable<string> connected)
+    {
+        lock (_sync)
+        {
+            _pendingHide.IntersectWith(connected);
+            if (!Installed || !Enabled || _pendingHide.Count == 0) return;
+            long now = Environment.TickCount64;
+            if (now < _nextRetry) return;
+            _nextRetry = now + RetryMs;
+
+            if (!Accessible)
+            {
+                if (!HidHide.CanOpen()) return; // still busy, or still needs admin rights
+                Accessible = true;
+                Log.Info("HidHide can be reached now; hiding the connected controllers.");
+                CleanUpAfterPreviousRun();
+            }
+            foreach (string id in _pendingHide.ToList()) Hide(id);
             UpdateStatus();
         }
     }
@@ -132,6 +171,7 @@ public sealed class HidHideManager
     {
         lock (_sync)
         {
+            _pendingHide.Clear();
             if (!Accessible || (_hiddenByUs.Count == 0 && !_weActivated)) return;
             try
             {
@@ -194,7 +234,8 @@ public sealed class HidHideManager
         {
             (false, _, _) => "HidHide not installed, so some games may see each controller twice",
             (true, false, _) => "HidHide: off (games can also see the PlayStation controller)",
-            (true, true, false) => "HidHide needs admin rights. Use 'Start with Windows' or 'Restart as administrator'",
+            (true, true, false) => "HidHide can't be reached. If its configuration app is open, close it; otherwise it " +
+                                   "needs admin rights: use 'Start with Windows' or 'Restart as administrator'",
             _ => _hiddenByUs.Count == 0 ? "HidHide: ready" : $"HidHide: hiding {_hiddenByUs.Count} controller(s) from games",
         };
     }
