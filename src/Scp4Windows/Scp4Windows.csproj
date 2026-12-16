@@ -18,7 +18,7 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <AssemblyName>Scp4Windows</AssemblyName>
     <RootNamespace>Scp4Windows</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Product>Scp4Windows 2.0</Product>
     <Description>PlayStation controller to Xbox 360 controller bridge for Windows</Description>
   </PropertyGroup>
